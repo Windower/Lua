@@ -159,7 +159,7 @@ do
                             if res then
                                 -- Look up index name in provided table
                                 local resource = resources[res[1]][count + res[2] - 1]
-                                field.label = ('%s %s'):format(resource and resource.english or ('Unknown %d'):format(count + lookup[2] - 1), field.label)
+                                field.label = ('%s %s'):format(resource and resource.english or ('Unknown %d'):format(count + res[2] - 1), field.label)
                             else
                                 -- Just increment numerically
                                 field.label = ('%s %d'):format(field.label, count)
