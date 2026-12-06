@@ -3132,8 +3132,8 @@ types.craft_skill = L{
 -- Skills Update
 fields.incoming[0x062] = L{
     {ctype='char[124]',         label='_junk1'},
-    {ref=types.combat_skill,    lookup={res.skills,0x00},   count=0x30},        -- 80
-    {ref=types.craft_skill,     lookup={res.skills,0x30},   count=0x0A},        -- E0
+    {ref=types.combat_skill,    res={'skills', 0x00},       count=0x30},        -- 80
+    {ref=types.craft_skill,     res={'skills', 0x30},       count=0x0A},        -- E0
     {ctype='unsigned short[6]', label='_junk2'},                                -- F4
 }
 
