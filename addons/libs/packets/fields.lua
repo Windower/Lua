@@ -82,7 +82,7 @@ end
 -- Function definitions. Used to display packet field information.
 local res = require('resources')
 
-local function id(val)
+local id = function(val)
     local mob = windower.ffxi.get_mob_by_id(val)
     return mob and mob.name or '-'
 end
@@ -675,7 +675,7 @@ fields.outgoing[0x052] = L{
     {ctype='unsigned char[3]',  label='_unknown1'},                             -- 05
     {ref=types.equipset_build,  count=1},                                       -- 08
     -- The next 16 are the entire current equipset, excluding the newly changed item
-    {ref=types.equipset_build,  lookup={res.slots, 0x00},   count=0x10},        -- 0C
+    {ref=types.equipset_build,  res={'slots', 0x00},        count=0x10},        -- 0C
 }
 
 types.lockstyleset = L{
@@ -1347,7 +1347,7 @@ fields.incoming[0x00A] = L{
     {ctype='unsigned char',     label='_unknown13'},                            -- B6
     {ctype='unsigned char',     label='Sub Job',            fn=job},            -- B7
     {ctype='unsigned int',      label='_unknown14'},                            -- B8
-    {ref=types.job_level,       lookup={res.jobs, 0x00},    count=0x10},        -- BC
+    {ref=types.job_level,       res={'jobs', 0x00},         count=0x10},        -- BC
     {ctype='signed short',      label='STR'},                                   -- CC
     {ctype='signed short',      label='DEX'},                                   -- CE
     {ctype='signed short',      label='VIT'},                                   -- D0
@@ -1588,7 +1588,7 @@ fields.incoming[0x01B] = L{
     {ctype='unsigned char',     label='Sub Job',          fn=job},              -- 0B
     {ctype='bit[32]',           label='Sub/Job Unlock Flags'},                  -- 0C   Indicate whether subjob is unlocked and which jobs are unlocked. lsb of 0x0C indicates subjob unlock.
     {ctype='unsigned char',     label='_unknown3'},                             -- 10   Flag or List Start
-    {ref=types.job_level,       lookup={res.jobs, 0x01},  count=0x0F},          -- 11
+    {ref=types.job_level,       res={'jobs', 0x01},       count=0x0F},          -- 11
     {ctype='unsigned short',    label='Base STR'},                              -- 20  -- Altering these stat values has no impact on your equipment menu.
     {ctype='unsigned short',    label='Base DEX'},                              -- 22
     {ctype='unsigned short',    label='Base VIT'},                              -- 24
@@ -1601,7 +1601,7 @@ fields.incoming[0x01B] = L{
     {ctype='unsigned int',      label='Maximum MP'},                            -- 40
     {ctype='unsigned int',      label='Flags'},                                 -- 44   Looks like a bunch of flags. Observed value if 01 00 00 00
     {ctype='unsigned char',     label='_unknown5'},                             -- 48   Potential flag to signal the list start. Observed value of 01
-    {ref=types.job_level,       lookup={res.jobs, 0x01},  count=0x16},          -- 49
+    {ref=types.job_level,       res={'jobs', 0x01},       count=0x16},          -- 49
     {ctype='unsigned char',     label='Current Monster Level'},                 -- 5F
     {ctype='unsigned int',      label='Encumbrance Flags'},                     -- 60   [legs, hands, body, head, ammo, range, sub, main,] [back, right_ring, left_ring, right_ear, left_ear, waist, neck, feet] [HP, CHR, MND, INT, AGI, VIT, DEX, STR,] [X X X X X X X MP]
     {ctype='unsigned char',     label='_unknown7'},                             -- 64
@@ -1609,10 +1609,10 @@ fields.incoming[0x01B] = L{
     {ctype='unsigned char',     label='Mastery Rank'},                          -- 66
     {ctype='unsigned char',     label='_unknown8'},                             -- 67
     {ctype='bit[1]',            label='_junk1'},                                -- 68
-    {ref=types.job_master,      lookup={res.jobs, 0x01},  count=0x16},          -- 68   Indicates if the job is mastered, but only after receiving "Master Breaker" KI. Used to populate "Master Levels" Menu
+    {ref=types.job_master,      res={'jobs', 0x01},       count=0x16},          -- 68   Indicates if the job is mastered, but only after receiving "Master Breaker" KI. Used to populate "Master Levels" Menu
     {ctype='bit[1]',            label='_junk2'},                                -- 6A
     {ctype='unsigned short',    label='_junk3'},                                -- 6B
-    {ref=types.job_master_level,lookup={res.jobs, 0x01},  count=0x16},          -- 6D
+    {ref=types.job_master_level,res={'jobs', 0x01},       count=0x16},          -- 6D
 }
 
 -- Inventory Count
@@ -1671,7 +1671,7 @@ fields.incoming[0x01D] = L{
     {ctype='unsigned char',     label='Flag'},                                  -- 04   0 for bag finished updates, 1 for finished loading all bags
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 05   18 (0x12) when Flag is 1, and 18 is not a valid bag id (currently last bag + 1)
     {ctype='data[2]',           label='_junk1'},                                -- 06
-    {ref=types.bagbits, lookup={res.bags, 0x00}, count=0x12},                   -- 08   due to the way packets are sent, false does not necsarilly mean its not Finished, true simple means that it is Finished.
+    {ref=types.bagbits,         res={'bags', 0x00},         count=0x12},        -- 08   due to the way packets are sent, false does not necsarilly mean its not Finished, true simple means that it is Finished.
     {ctype='data[1]',           label='_junk2'},                                -- 0B
 }
 
@@ -3132,8 +3132,8 @@ types.craft_skill = L{
 -- Skills Update
 fields.incoming[0x062] = L{
     {ctype='char[124]',         label='_junk1'},
-    {ref=types.combat_skill,    lookup={res.skills,0x00},   count=0x30},        -- 80
-    {ref=types.craft_skill,     lookup={res.skills,0x30},   count=0x0A},        -- E0
+    {ref=types.combat_skill,    res={'skills', 0x00},       count=0x30},        -- 80
+    {ref=types.craft_skill,     res={'skills', 0x30},       count=0x0A},        -- E0
     {ctype='unsigned short[6]', label='_junk2'},                                -- F4
 }
 
@@ -3197,7 +3197,7 @@ func.incoming[0x063][0x05] = L{
     {ctype='unsigned short',    label='_unknown1',          const=0x0098},      -- 06
     {ctype='unsigned short',    label='_unknown2'},                             -- 08   Lowest bit of this might indicate JP availability
     {ctype='unsigned short',    label='_unknown3'},                             -- 0A
-    {ref=types.job_point_info,  lookup={res.jobs, 0x00},    count=24},          -- 0C
+    {ref=types.job_point_info,  res={'jobs', 0x00},         count=24},          -- 0C
 }
 
 func.incoming[0x063][0x09] = L{
@@ -3976,7 +3976,7 @@ fields.incoming[0x115] = L{
 
 -- Equipset Build Response
 fields.incoming[0x116] = L{
-    {ref=types.equipset_build,  lookup={res.slots, 0x00},   count=0x10},
+    {ref=types.equipset_build,  res={'slots', 0x00},        count=0x10},
 }
 
 func.incoming[0x117] = {}
@@ -3993,7 +3993,7 @@ fields.incoming[0x117] = function(data, count)
         -- Only the number given in Count will be properly populated, the rest is junk
         {ref=types.equipset,        count=count},                                   -- 08
         {ctype=('data[%u]'):format((16 - count) * 4), label='_junk1'},              -- 08 + 4 * count
-        {ref=types.equipset,        lookup={res.slots, 0x00},   count=0x10},        -- 48
+        {ref=types.equipset,        res={'slots', 0x00},        count=0x10},        -- 48
     }
 end
 
