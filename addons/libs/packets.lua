@@ -11,6 +11,7 @@ require('functions')
 require('pack')
 
 local table = require('table')
+local resources = require('resources')
 
 local packets = {}
 
@@ -126,12 +127,12 @@ do
     end
 
     local parse
-    parse = function(fields, data, index, max, lookup, depth)
+    parse = function(fields, data, index, max, res, depth)
         depth = depth or 0
         max = max == '*' and 0 or max or 1
         index = index or 32
 
-        local res = L{}
+        local packet = L{}
         local count = 0
         local length = 8 * #data
         while index < length do
@@ -155,9 +156,9 @@ do
                         -- A non-array field or an array field with one entry
                         if max ~= 1 then
                             -- Append indices to labels
-                            if lookup then
+                            if res then
                                 -- Look up index name in provided table
-                                local resource = lookup[1][count + lookup[2] - 1]
+                                local resource = resources[res[1]][count + res[2] - 1]
                                 field.label = ('%s %s'):format(resource and resource.english or ('Unknown %d'):format(count + lookup[2] - 1), field.label)
                             else
                                 -- Just increment numerically
@@ -194,7 +195,7 @@ do
                         type_count = data:byte(field.count_ref + 1)
                     end
 
-                    local ext, new_index = parse(field.ref, data, parsed_index, type_count, field.lookup, depth + 1)
+                    local ext, new_index = parse(field.ref, data, parsed_index, type_count, field.res, depth + 1)
                     parsed = parsed + ext
                     parsed_index = new_index
                 end
@@ -202,7 +203,7 @@ do
 
             if parsed_index <= length then
                 -- Only add parsed chunk, if within length boundary
-                res = res + parsed
+                packet = packet + parsed
                 index = parsed_index
             else
                 count = max
@@ -213,7 +214,7 @@ do
             end
         end
 
-        return res, index
+        return packet, index
     end
 
     -- Arguments are:
