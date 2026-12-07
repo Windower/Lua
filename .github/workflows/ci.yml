@@ -3,8 +3,6 @@ name: Continuous Integration
 on:
   push:
     branches: [ "dev" ]
-  pull_request:
-    branches: [ "dev" ]
 
 permissions:
   contents: read
@@ -15,14 +13,12 @@ jobs:
     steps:
     - uses: actions/checkout@v6
     - name: Check out Windower server repo
-      if: github.event_name == 'push'
       uses: actions/checkout@v6
       with:
         repository: Windower/Server
         path: .server
         token: ${{secrets.WINDOWER_SERVER_REPO_PAT}}
     - name: Upload artifacts to Windower server
-      if: github.event_name == 'push'
       uses: ./.server/.github/actions/upload
       with:
         api-key: ${{secrets.WINDOWER_SERVER_API_KEY}}
