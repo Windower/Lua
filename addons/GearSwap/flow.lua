@@ -52,8 +52,8 @@ function equip_sets(swap_type,ts,...)
         _global.target_arrow = initialize_arrow_offset(val1.target)
     end
 
-    windower.debug(tostring(swap_type)..' enter')
-    msg.debugging(tostring(swap_type)..' enter')
+    windower.debug(_global.current_event .. ' enter')
+    msg.debugging(_global.current_event .. ' enter')
 
     local cur_equip = table.reassign({},update_equipment())
 
@@ -105,7 +105,15 @@ function equip_sets(swap_type,ts,...)
         user_pcall(swap_type,...)
     end
 
-    if type(swap_type) == 'string' and (swap_type == 'pretarget' or swap_type == 'filtered_action') then -- Target may just have been changed, so make the ind now.
+    if _global.cancel_spell and (_global.current_event == 'filtered_action' or _global.current_event == 'pretarget' or _global.current_event == 'precast') then
+        msg.debugging('Action canceled (' .. storedcommand .. ' ' .. val1.target.raw .. ')')
+        if command_registry[ts] then
+            command_registry:delete_entry(ts)
+        end
+        return true
+    end
+
+    if _global.current_event == 'pretarget' or _global.current_event == 'filtered_action' then
         ts = command_registry:new_entry(val1)
     end
 
@@ -130,7 +138,7 @@ function equip_sets(swap_type,ts,...)
 
         if (_settings.show_swaps and table.length(equip_next) > 0) or _settings.demo_mode then --and table.length(equip_next)>0 then
             local tempset = to_names_set(equip_next)
-            print_set(tempset,tostring(swap_type))
+            print_set(tempset, _global.current_event)
         end
 
         if (buffactive.charm or player.charmed) or (player.status == 2 or player.status == 3) then -- dead or engaged dead statuses
@@ -151,7 +159,7 @@ function equip_sets(swap_type,ts,...)
                 end
             end
 
-            if swap_type == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
+            if _global.current_event == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
                 windower.packets.inject_outgoing(command_registry[ts].proposed_packet:byte(1),command_registry[ts].proposed_packet)
             end
 
@@ -170,12 +178,12 @@ function equip_sets(swap_type,ts,...)
             end
         end
     else
-        if swap_type == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
+        if _global.current_event == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
             windower.packets.inject_outgoing(command_registry[ts].proposed_packet:byte(1),command_registry[ts].proposed_packet)
         end
     end
 
-    windower.debug(tostring(swap_type)..' exit')
+    windower.debug(_global.current_event .. ' exit')
 
     if type(swap_type) == 'function' then
         return unpack(results)
@@ -200,78 +208,69 @@ function equip_sets_exit(swap_type, ts, val1)
     if command_registry[ts] then
         table.update(command_registry[ts], _global)
     end
-    if type(swap_type) == 'string' then
-        if swap_type == 'pretarget' then
+    if _global.current_event == 'pretarget' then
 
-            if command_registry[ts].cancel_spell then
-                msg.debugging('Action canceled (' .. storedcommand .. ' ' .. val1.target.raw .. ')')
-                command_registry:delete_entry(ts)
-                return true
-            elseif not ts or not command_registry[ts] or not storedcommand then
-                msg.debugging('This case should not be hittable - 1')
-                return true
-            end
+        if command_registry[ts].new_target then
+            val1.target = command_registry[ts].new_target -- Switch target, if it is requested.
 
-            if command_registry[ts].new_target then
-                val1.target = command_registry[ts].new_target -- Switch target, if it is requested.
-
-                if val1.prefix == '/item' then
-                    if val1.target.type ~= 'NONE' and bit.band(val1.target.spawn_type, 2) == 2 and find_inventory_item(val1.id) then
-                        val1.action_type = 'Trade'
-                    else
-                        val1.action_type = 'Item'
-                    end
-                end
-            end
-
-            if st_targs[val1.target.raw] then
-                st_flag = true
-                return storedcommand .. ' ' .. val1.target.raw
-            end
-
-            if filter_precast(val1) then
-                if val1.action_type == 'Trade' then
-                    command_registry[ts].proposed_packet = assemble_menu_item_packet(val1.target.id, val1.target.index, val1.id)
-                elseif val1.action_type == 'Item' then
-                    command_registry[ts].proposed_packet = assemble_use_item_packet(val1.target.id, val1.target.index, val1.id)
+            if val1.prefix == '/item' then
+                if val1.target.type ~= 'NONE' and bit.band(val1.target.spawn_type, 2) == 2 and find_inventory_item(val1.id) then
+                    val1.action_type = 'Trade'
                 else
-                    command_registry[ts].proposed_packet = assemble_action_packet(val1.target.id, val1.target.index, outgoing_action_category_table[unify_prefix[val1.prefix]], val1.id, command_registry[ts].target_arrow)
-                end
-
-                if command_registry[ts].proposed_packet then
-                    if command_registry[ts].pretarget_cast_delay == 0 then
-                        equip_sets('precast', ts, val1)
-                    else
-                        equip_sets:schedule(command_registry[ts].pretarget_cast_delay, 'precast', ts, val1)
-                    end
-                    return true
+                    val1.action_type = 'Item'
                 end
             end
+        end
 
-            msg.debugging('No valid target at end of pretarget (' .. storedcommand .. ' ' .. val1.target.raw .. ')')
-            command_registry:delete_entry(ts)
+        if st_targs[val1.target.raw] then
+            st_flag = true
             return storedcommand .. ' ' .. val1.target.raw
+        end
 
-        elseif swap_type == 'precast' then
-            -- Update the target_arrow
-            if val1.prefix ~= '/item' then
+        if filter_precast(val1) then
+            if val1.action_type == 'Trade' then
+                command_registry[ts].proposed_packet = assemble_menu_item_packet(val1.target.id, val1.target.index, val1.id)
+            elseif val1.action_type == 'Item' then
+                command_registry[ts].proposed_packet = assemble_use_item_packet(val1.target.id, val1.target.index, val1.id)
+            else
                 command_registry[ts].proposed_packet = assemble_action_packet(val1.target.id, val1.target.index, outgoing_action_category_table[unify_prefix[val1.prefix]], val1.id, command_registry[ts].target_arrow)
             end
-            return precast_send_check(ts)
-        elseif swap_type == 'filtered_action' and command_registry[ts] and command_registry[ts].cancel_spell then
+
+            if command_registry[ts].proposed_packet then
+                if command_registry[ts].pretarget_cast_delay == 0 then
+                    equip_sets('precast', ts, val1)
+                else
+                    equip_sets:schedule(command_registry[ts].pretarget_cast_delay, 'precast', ts, val1)
+                end
+                return true
+            end
+        end
+
+        msg.debugging('No valid target at end of pretarget (' .. storedcommand .. ' ' .. val1.target.raw .. ')')
+        command_registry:delete_entry(ts)
+        return storedcommand .. ' ' .. val1.target.raw
+
+    elseif _global.current_event == 'precast' then
+        -- Update the target_arrow
+        if val1.prefix ~= '/item' then
+            command_registry[ts].proposed_packet = assemble_action_packet(val1.target.id, val1.target.index, outgoing_action_category_table[unify_prefix[val1.prefix]], val1.id, command_registry[ts].target_arrow)
+        end
+
+        if command_registry[ts].precast_cast_delay == 0 then
+            send_action(ts)
+        else
+            send_action:schedule(command_registry[ts].precast_cast_delay, ts)
+        end
+    elseif _global.current_event == 'midcast' and _settings.demo_mode then
+        command_registry[ts].midaction = false
+        equip_sets('aftercast', ts, val1)
+    elseif _global.current_event == 'aftercast' then
+        if ts then
             command_registry:delete_entry(ts)
-            return true
-        elseif swap_type == 'midcast' and _settings.demo_mode then
-            command_registry[ts].midaction = false
-            equip_sets('aftercast', ts, val1)
-        elseif swap_type == 'aftercast' then
-            if ts then
-                command_registry:delete_entry(ts)
-            end
-        elseif swap_type == 'pet_aftercast' then
-            if ts then
-                command_registry:delete_entry(ts)
-            end
+        end
+    elseif _global.current_event == 'pet_aftercast' then
+        if ts then
+            command_registry:delete_entry(ts)
         end
     end
 end
@@ -316,35 +315,6 @@ function user_pcall2(str,...)
             msg.addon_msg(123,windower.to_shift_jis(tostring(str))..'() exists but is not a function')
         end
     end
-end
-
-
------------------------------------------------------------------------------------
---Name: precast_send_check(ts)
---Desc: Determines whether or not to send the current packet.
---      Cancels if _global.cancel_spell is true
---          If command_registry[ts].precast_cast_delay is not 0, cues send_action with the proper
---          delay instead of sending immediately.
---Args:
----- ts - key of command_registry
------------------------------------------------------------------------------------
---Returns:
----- true (to block) or the outgoing packet
------------------------------------------------------------------------------------
-function precast_send_check(ts)
-    if ts and command_registry[ts] then
-        if command_registry[ts].cancel_spell then
-            command_registry:delete_entry(ts)
-        else
-            if command_registry[ts].precast_cast_delay == 0 then
-                send_action(ts)
-                return
-            else
-                send_action:schedule(command_registry[ts].precast_cast_delay, ts)
-            end
-        end
-    end
-    return true
 end
 
 
