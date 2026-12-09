@@ -27,7 +27,7 @@
 
 
 -----------------------------------------------------------------------------------
---Name: equip_sets(swap_type,ts,val1,val2)
+--Name: equip_sets(swap_type, ts, val1, val2)
 --Desc: General purpose equipment pipeline / user function caller. 
 --Args:
 ---- swap_type - Determines equip_sets' behavior in terms of which user function it
@@ -40,54 +40,27 @@
 ---- pretarget : empty string to blank packet or full string
 ---- Everything else : nil
 -----------------------------------------------------------------------------------
-function equip_sets(swap_type,ts,...)
+function equip_sets(swap_type, ts, ...)
     local results
     local var_inps = {...}
     local val1 = var_inps[1]
     local val2 = var_inps[2]
-    table.reassign(_global,command_registry[ts] or {pretarget_cast_delay = 0,precast_cast_delay=0,cancel_spell = false, new_target=false,target_arrow={x=0,y=0,z=0}})
+    table.reassign(_global, command_registry[ts] or {pretarget_cast_delay = 0, precast_cast_delay = 0, cancel_spell = false, new_target = false, target_arrow = {x = 0, y = 0, z = 0}})
     _global.current_event = tostring(swap_type)
+    equip_sets_debug_info(swap_type, val1, val2)
 
     if _global.current_event == 'precast' and val1 and val1.english and val1.english:find('Geo-') then
         _global.target_arrow = initialize_arrow_offset(val1.target)
     end
 
-    windower.debug(_global.current_event .. ' enter')
-    msg.debugging(_global.current_event .. ' enter')
+    local cur_equip = table.reassign({}, update_equipment())
 
-    local cur_equip = table.reassign({},update_equipment())
-
-    table.reassign(equip_list,{})
-    table.reassign(player.equipment,to_names_set(cur_equip))
-    for i,v in pairs(slot_map) do
+    table.reassign(equip_list, {})
+    table.reassign(player.equipment, to_names_set(cur_equip))
+    for i, v in pairs(slot_map) do
         if not player.equipment[i] then
             player.equipment[i] = player.equipment[toslotname(v)]
         end
-    end
-
-    logit('\n\n'..tostring(os.clock())..'(15) equip_sets: '..tostring(swap_type))
-    if val1 then
-        if type(val1) == 'table' and val1.english then
-            logit(' : '..val1.english)
-        else
-            logit(' : Unknown type val1- '..tostring(val1))
-        end
-    else
-        logit(' : nil-or-false')
-    end
-    if val2 then
-        if type(val2) == 'table' and val2.type then logit(' : '..val2.type)
-        else
-            logit(' : Unknown type val2- '..tostring(val2))
-        end
-    else
-        logit(' : nil-or-false')
-    end
-
-    if type(swap_type) == 'string' then
-        msg.debugging("Entering "..swap_type)
-    else
-        msg.debugging("Entering User Event "..tostring(swap_type))
     end
 
     if not val1 then
@@ -95,14 +68,15 @@ function equip_sets(swap_type,ts,...)
         msg.debugging('val1 error')
     end
 
-
     if type(swap_type) == 'function' then
-        results = { pcall(swap_type,...) }
-        if not table.remove(results,1) then error('\nUser Event Error: '..results[1]) end
+        results = {pcall(swap_type, ...)}
+        if not table.remove(results, 1) then
+            error('\nUser Event Error: ' .. results[1])
+        end
     elseif swap_type == 'equip_command' then
         equip(val1)
     else
-        user_pcall(swap_type,...)
+        user_pcall(swap_type, ...)
     end
 
     if _global.cancel_spell and (_global.current_event == 'filtered_action' or _global.current_event == 'pretarget' or _global.current_event == 'precast') then
@@ -117,26 +91,29 @@ function equip_sets(swap_type,ts,...)
         ts = command_registry:new_entry(val1)
     end
 
-    if player.race ~= 'Precomposed NPC' then
+    if player.race == 'Precomposed NPC' then
         -- Short circuits the routine and gets out before equip processing
         -- if there's no swapping to be done because the user is a monster.
-
-        for v,i in pairs(default_slot_map) do
+        if _global.current_event == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
+            windower.packets.inject_outgoing(command_registry[ts].proposed_packet:byte(1), command_registry[ts].proposed_packet)
+        end
+    else
+        for v, i in pairs(default_slot_map) do
             if equip_list[i] and encumbrance_table[v] then
                 not_sent_out_equip[i] = equip_list[i]
                 equip_list[i] = nil
-                msg.debugging(i..' slot was not equipped because you are encumbered.')
+                msg.debugging(i .. ' slot was not equipped because you are encumbered.')
             end
         end
 
-        table.update(equip_list_history,equip_list)
+        table.update(equip_list_history, equip_list)
 
         -- Attempts to identify the player-specified item in inventory
         -- Starts with (i=slot name, v=item name) 
         -- Ends with (i=slot id and v={bag_id=bag_id, slot=inventory slot}).
-        local equip_next,priorities = unpack_equip_list(equip_list,cur_equip)
+        local equip_next, priorities = unpack_equip_list(equip_list, cur_equip)
 
-        if (_settings.show_swaps and table.length(equip_next) > 0) or _settings.demo_mode then --and table.length(equip_next)>0 then
+        if (_settings.show_swaps and table.length(equip_next) > 0) or _settings.demo_mode then
             local tempset = to_names_set(equip_next)
             print_set(tempset, _global.current_event)
         end
@@ -148,38 +125,34 @@ function equip_sets(swap_type,ts,...)
             elseif player.status == 2 or player.status == 3 then
                 failure_reason = 'KOed'
             end
-            msg.debugging("Cannot change gear right now: "..tostring(failure_reason))
-            logit('\n\n'..tostring(os.clock())..'(69) failure_reason: '..tostring(failure_reason))
+            msg.debugging('Cannot change gear right now: ' .. tostring(failure_reason))
+            logit('\n\n' .. tostring(os.clock()) .. '(69) failure_reason: ' .. tostring(failure_reason))
         else
             local chunk_table = L{}
-            for eq_slot_id,priority in priorities:it() do
+            for eq_slot_id, priority in priorities:it() do
                 if equip_next[eq_slot_id] and not encumbrance_table[eq_slot_id] and not _settings.demo_mode then
-                    local minichunk = equip_piece(eq_slot_id,equip_next[eq_slot_id].bag_id,equip_next[eq_slot_id].slot)
+                    local minichunk = equip_piece(eq_slot_id, equip_next[eq_slot_id].bag_id, equip_next[eq_slot_id].slot)
                     chunk_table:append(minichunk)
                 end
             end
 
             if _global.current_event == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
-                windower.packets.inject_outgoing(command_registry[ts].proposed_packet:byte(1),command_registry[ts].proposed_packet)
+                windower.packets.inject_outgoing(command_registry[ts].proposed_packet:byte(1), command_registry[ts].proposed_packet)
             end
 
             if chunk_table.n >= 3 then
-                local big_chunk = string.char(0x51,0x24,0,0,chunk_table.n,0,0,0)
-                for i=1,chunk_table.n do
-                    big_chunk = big_chunk..chunk_table[i]
+                local big_chunk = string.char(0x51, 0x24, 0, 0, chunk_table.n, 0, 0, 0)
+                for i = 1, chunk_table.n do
+                    big_chunk = big_chunk .. chunk_table[i]
                 end
-                while string.len(big_chunk) < 0x48 do big_chunk = big_chunk..string.char(0) end
-                windower.packets.inject_outgoing(0x51,big_chunk)
+                while string.len(big_chunk) < 0x48 do big_chunk = big_chunk .. string.char(0) end
+                windower.packets.inject_outgoing(0x51, big_chunk)
             elseif chunk_table.n > 0 then
-                for i=1,chunk_table.n do
-                    local chunk = string.char(0x50,4,0,0)..chunk_table[i]
-                    windower.packets.inject_outgoing(0x50,chunk)
+                for i = 1, chunk_table.n do
+                    local chunk = string.char(0x50, 4, 0, 0) .. chunk_table[i]
+                    windower.packets.inject_outgoing(0x50, chunk)
                 end
             end
-        end
-    else
-        if _global.current_event == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
-            windower.packets.inject_outgoing(command_registry[ts].proposed_packet:byte(1),command_registry[ts].proposed_packet)
         end
     end
 
@@ -189,7 +162,7 @@ function equip_sets(swap_type,ts,...)
         return unpack(results)
     end
 
-    return equip_sets_exit(swap_type,ts,val1)
+    return equip_sets_exit(swap_type, ts, val1)
 end
 
 
@@ -209,7 +182,6 @@ function equip_sets_exit(swap_type, ts, val1)
         table.update(command_registry[ts], _global)
     end
     if _global.current_event == 'pretarget' then
-
         if command_registry[ts].new_target then
             val1.target = command_registry[ts].new_target -- Switch target, if it is requested.
 
@@ -239,7 +211,6 @@ function equip_sets_exit(swap_type, ts, val1)
         msg.debugging('No valid target at end of pretarget (' .. storedcommand .. ' ' .. val1.target.raw .. ')')
         command_registry:delete_entry(ts)
         return storedcommand .. ' ' .. val1.target.raw
-
     elseif _global.current_event == 'precast' then
         if val1.action_type == 'Trade' then
             command_registry[ts].proposed_packet = assemble_menu_item_packet(val1.target.id, val1.target.index, val1.id)
@@ -263,11 +234,7 @@ function equip_sets_exit(swap_type, ts, val1)
     elseif _global.current_event == 'midcast' and _settings.demo_mode then
         command_registry[ts].midaction = false
         equip_sets('aftercast', ts, val1)
-    elseif _global.current_event == 'aftercast' then
-        if ts then
-            command_registry:delete_entry(ts)
-        end
-    elseif _global.current_event == 'pet_aftercast' then
+    elseif _global.current_event == 'aftercast' or _global.current_event == 'pet_aftercast' then
         if ts then
             command_registry:delete_entry(ts)
         end
@@ -276,7 +243,7 @@ end
 
 
 -----------------------------------------------------------------------------------
---Name: user_pcall(str,...)
+--Name: user_pcall(str, ...)
 --Desc: Calls a user function, if it exists. If not, throws an error.
 --Args:
 ---- str - Function's key in user_env.
@@ -284,20 +251,22 @@ end
 --Returns:
 ---- none
 -----------------------------------------------------------------------------------
-function user_pcall(str,...)
+function user_pcall(str, ...)
     if user_env then
         if type(user_env[str]) == 'function' then
-            local bool,err = pcall(user_env[str],...)
-            if not bool then error('\nGearSwap has detected an error in the user function '..str..':\n'..err) end
+            local bool, err = pcall(user_env[str], ...)
+            if not bool then
+                error('\nGearSwap has detected an error in the user function ' .. str .. ':\n' .. err)
+            end
         elseif user_env[str] then
-            msg.addon_msg(123,windower.to_shift_jis(tostring(str))..'() exists but is not a function')
+            msg.addon_msg(123, windower.to_shift_jis(tostring(str)) .. '() exists but is not a function')
         end
     end
 end
 
 
 -----------------------------------------------------------------------------------
---Name: user_pcall2(str,...)
+--Name: user_pcall2(str, ...)
 --Desc: Calls a user function, if it exists. If not, prints an error and continues.
 --Args:
 ---- str - Function's key in user_env.
@@ -305,13 +274,15 @@ end
 --Returns:
 ---- none
 -----------------------------------------------------------------------------------
-function user_pcall2(str,...)
+function user_pcall2(str, ...)
     if user_env then
         if type(user_env[str]) == 'function' then
-            local bool,err = pcall(user_env[str],...)
-            if not bool then print('\nGearSwap has detected an error in the user function '..str..':\n'..err) end
+            local bool, err = pcall(user_env[str], ...)
+            if not bool then
+                print('\nGearSwap has detected an error in the user function ' .. str .. ':\n' .. err)
+            end
         elseif user_env[str] then
-            msg.addon_msg(123,windower.to_shift_jis(tostring(str))..'() exists but is not a function')
+            msg.addon_msg(123, windower.to_shift_jis(tostring(str)) .. '() exists but is not a function')
         end
     end
 end
@@ -328,5 +299,49 @@ end
 -----------------------------------------------------------------------------------
 function send_action(ts)
     command_registry[ts].midaction = true
-    equip_sets('midcast',ts,command_registry[ts].spell)
+    equip_sets('midcast', ts, command_registry[ts].spell)
+end
+
+
+-----------------------------------------------------------------------------------
+--Name: equip_sets_debug_info(swap_type, val1, val2)
+--Desc: Consolidates a bunch of debug prints to reduce noise in the main code path.
+--Args:
+---- swap_type - Determines equip_sets' behavior in terms of which user function it
+--      attempts to call
+---- val1 - First argument to be passed to the user function
+---- val2 - Second argument to be passed to the user function
+-----------------------------------------------------------------------------------
+--Returns:
+---- none
+-----------------------------------------------------------------------------------
+function equip_sets_debug_info(swap_type, val1, val2)
+    windower.debug(_global.current_event .. ' enter')
+    msg.debugging(_global.current_event .. ' enter')
+
+    logit('\n\n' .. tostring(os.clock()) .. '(15) equip_sets: ' .. tostring(swap_type))
+    if val1 then
+        if type(val1) == 'table' and val1.english then
+            logit(' : ' .. val1.english)
+        else
+            logit(' : Unknown type val1- ' .. tostring(val1))
+        end
+    else
+        logit(' : nil-or-false')
+    end
+    if val2 then
+        if type(val2) == 'table' and val2.type then
+            logit(' : ' .. val2.type)
+        else
+            logit(' : Unknown type val2- ' .. tostring(val2))
+        end
+    else
+        logit(' : nil-or-false')
+    end
+
+    if type(swap_type) == 'string' then
+        msg.debugging("Entering " .. swap_type)
+    else
+        msg.debugging("Entering User Event " .. tostring(swap_type))
+    end
 end
