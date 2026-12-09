@@ -132,21 +132,8 @@ windower.register_event('outgoing text', function(original, modified)
 
     if filter_precast(spell) then
         local ts = command_registry:new_entry(spell)
-
-        if spell.action_type == 'Trade' then
-            command_registry[ts].proposed_packet = assemble_menu_item_packet(spell.target.id, spell.target.index, spell.id)
-        elseif spell.action_type == 'Item' then
-            command_registry[ts].proposed_packet = assemble_use_item_packet(spell.target.id, spell.target.index, spell.id)
-        else
-            command_registry[ts].proposed_packet = assemble_action_packet(spell.target.id, spell.target.index, outgoing_action_category_table[unify_prefix[spell.prefix]], spell.id, initialize_arrow_offset(spell.target))
-        end
-
-        if command_registry[ts].proposed_packet then
-            equip_sets('precast', ts, spell)
-            return true
-        else
-            command_registry:delete_entry(ts)
-        end
+        equip_sets('precast', ts, spell)
+        return true
     end
 
     return modified

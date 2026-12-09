@@ -228,22 +228,12 @@ function equip_sets_exit(swap_type, ts, val1)
         end
 
         if filter_precast(val1) then
-            if val1.action_type == 'Trade' then
-                command_registry[ts].proposed_packet = assemble_menu_item_packet(val1.target.id, val1.target.index, val1.id)
-            elseif val1.action_type == 'Item' then
-                command_registry[ts].proposed_packet = assemble_use_item_packet(val1.target.id, val1.target.index, val1.id)
+            if command_registry[ts].pretarget_cast_delay == 0 then
+                equip_sets('precast', ts, val1)
             else
-                command_registry[ts].proposed_packet = assemble_action_packet(val1.target.id, val1.target.index, outgoing_action_category_table[unify_prefix[val1.prefix]], val1.id, command_registry[ts].target_arrow)
+                equip_sets:schedule(command_registry[ts].pretarget_cast_delay, 'precast', ts, val1)
             end
-
-            if command_registry[ts].proposed_packet then
-                if command_registry[ts].pretarget_cast_delay == 0 then
-                    equip_sets('precast', ts, val1)
-                else
-                    equip_sets:schedule(command_registry[ts].pretarget_cast_delay, 'precast', ts, val1)
-                end
-                return true
-            end
+            return true
         end
 
         msg.debugging('No valid target at end of pretarget (' .. storedcommand .. ' ' .. val1.target.raw .. ')')
@@ -251,9 +241,18 @@ function equip_sets_exit(swap_type, ts, val1)
         return storedcommand .. ' ' .. val1.target.raw
 
     elseif _global.current_event == 'precast' then
-        -- Update the target_arrow
-        if val1.prefix ~= '/item' then
+        if val1.action_type == 'Trade' then
+            command_registry[ts].proposed_packet = assemble_menu_item_packet(val1.target.id, val1.target.index, val1.id)
+        elseif val1.action_type == 'Item' then
+            command_registry[ts].proposed_packet = assemble_use_item_packet(val1.target.id, val1.target.index, val1.id)
+        else
             command_registry[ts].proposed_packet = assemble_action_packet(val1.target.id, val1.target.index, outgoing_action_category_table[unify_prefix[val1.prefix]], val1.id, command_registry[ts].target_arrow)
+        end
+
+        if not command_registry[ts].proposed_packet then
+            msg.debugging('Packet assembly failed for mysterious and perplexing reasons')
+            command_registry:delete_entry(ts)
+            return
         end
 
         if command_registry[ts].precast_cast_delay == 0 then
