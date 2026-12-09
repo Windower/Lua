@@ -145,7 +145,9 @@ function equip_sets(swap_type, ts, ...)
                 for i = 1, chunk_table.n do
                     big_chunk = big_chunk .. chunk_table[i]
                 end
-                while string.len(big_chunk) < 0x48 do big_chunk = big_chunk .. string.char(0) end
+                while string.len(big_chunk) < 0x48 do
+                    big_chunk = big_chunk .. string.char(0)
+                end
                 windower.packets.inject_outgoing(0x51, big_chunk)
             elseif chunk_table.n > 0 then
                 for i = 1, chunk_table.n do
