@@ -386,6 +386,7 @@ function initialize_globals()
     fellow = make_user_table()
     fellow.isvalid = false
     partybuffs = {}
+    bag_tables = {}
 
     -- GearSwap effectively needs to maintain two inventory structures:
     --  one is the proposed current inventory based on equip packets sent to the server,
