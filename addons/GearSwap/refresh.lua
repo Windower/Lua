@@ -217,7 +217,7 @@ function refresh_player(dt,user_event_flag)
         if res.statuses[player.status] then
             player.status = res.statuses[player.status].english
         else
-            print(player.status_id)
+            player.status = 'Unknown'
         end
         player.nation_id = player.nation
         player.nation = res.regions[player.nation_id][language] or 'None'

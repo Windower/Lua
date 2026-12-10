@@ -141,11 +141,11 @@ function equip_sets(swap_type,ts,...)
             print_set(tempset, _global.current_event)
         end
 
-        if (buffactive.charm or player.charmed) or (player.status == 2 or player.status == 3) then -- dead or engaged dead statuses
+        if (buffactive.charm or player.charmed) or (player.status_id == 2 or player.status_id == 3) then -- dead or engaged dead statuses
             local failure_reason
             if (buffactive.charm or player.charmed) then
                 failure_reason = 'Charmed'
-            elseif player.status == 2 or player.status == 3 then
+            elseif player.status_id == 2 or player.status_id == 3 then
                 failure_reason = 'KOed'
             end
             msg.debugging("Cannot change gear right now: "..tostring(failure_reason))
