@@ -289,6 +289,12 @@
     <support>Podginator@gmail.com</support>
   </addon>
   <addon>
+    <name>hovershot</name>
+    <author>Rubenator</author>
+    <description>Tracks Hover Shot stacks, and shows how far you've moved since your last shot and whether it's far enough (1 yalm) for the next shot to count.</description>
+    <bugtracker>https://github.com/Windower/Lua/issues</bugtracker>
+  </addon>
+  <addon>
     <name>instaLS</name>
     <author>Byrth</author>
     <description>Enables instant linkshell chat after zoning.</description>
