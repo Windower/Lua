@@ -47,7 +47,7 @@ function files.exists(f)
     return windower.file_exists(windower.addon_path .. path)
 end
 
--- Checks existance of a number of paths, returns the first that exists.
+-- Checks existence of a number of paths, returns the first that exists.
 function files.check(...)
     return table.find[2]({...}, files.exists)
 end
