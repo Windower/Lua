@@ -131,7 +131,7 @@ windower.register_event('outgoing text', function(original, modified)
     end
 
     if filter_precast(spell) then
-        equip_sets('precast', ts, spell)
+        equip_sets('precast', -1, spell)
         return true
     end
 
