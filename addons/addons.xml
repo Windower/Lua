@@ -880,9 +880,9 @@
     <support>https://discord.gg/aUrHCvk</support>
   </addon>
    <addon>
-    <name>Glide</name>
+    <name>LimbusMatters</name>
     <author>Staticvoid</author>
-    <description>Addon for building and maintaining Hover Shot bonus; Tracks and displays Hover shot stacks and distance from last applicable hover attack.</description>
+    <description>Addon for tracking and displaying data, 5 weekly climbs & Code (auto-reset Sundays at JP midnight indefinitely), matters obtained, 5k chests, chest open order and more for Limbus.</description>
     <bugtracker>https://github.com/Windower/Lua/issues</bugtracker>
     <support>https://discord.gg/aUrHCvk</support>
   </addon>
