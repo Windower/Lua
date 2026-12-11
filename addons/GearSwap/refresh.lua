@@ -173,9 +173,7 @@ function load_user_files(job_id,user_file)
         return nil
     end
 
-    _global.pretarget_cast_delay = 0
-    _global.precast_cast_delay = 0
-    _global.cancel_spell = false
+    _global = table.update(_global, global_init, true)
     _global.current_event = 'get_sets'
     user_pcall('get_sets')
 
@@ -321,8 +319,6 @@ function refresh_player(dt,user_event_flag)
                     end
                 end
             end
-        else
-            player.species = nil
         end
     end
 
