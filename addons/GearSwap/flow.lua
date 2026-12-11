@@ -45,12 +45,14 @@ function equip_sets(swap_type, ts, ...)
     local var_inps = {...}
     local val1 = var_inps[1]
     local val2 = var_inps[2]
-    table.reassign(_global, command_registry[ts] or {pretarget_cast_delay = 0, precast_cast_delay = 0, cancel_spell = false, new_target = false, target_arrow = {x = 0, y = 0, z = 0}})
+    _global = table.update(_global, global_init, true)
     _global.current_event = tostring(swap_type)
     equip_sets_debug_info(swap_type, val1, val2)
 
     if _global.current_event == 'precast' and val1 and val1.english and val1.english:find('Geo-') then
         _global.target_arrow = initialize_arrow_offset(val1.target)
+    elseif _global.current_event == 'midcast' then
+        command_registry[ts].midaction = true
     end
 
     local cur_equip = table.reassign({}, update_equipment())
@@ -81,20 +83,13 @@ function equip_sets(swap_type, ts, ...)
 
     if _global.cancel_spell and (_global.current_event == 'filtered_action' or _global.current_event == 'pretarget' or _global.current_event == 'precast') then
         msg.debugging('Action canceled (' .. storedcommand .. ' ' .. val1.target.raw .. ')')
-        if command_registry[ts] then
-            command_registry:delete_entry(ts)
-        end
         return true
-    end
-
-    if _global.current_event == 'pretarget' or _global.current_event == 'filtered_action' then
-        ts = command_registry:new_entry(val1)
     end
 
     if player.race == 'Precomposed NPC' then
         -- Short circuits the routine and gets out before equip processing
         -- if there's no swapping to be done because the user is a monster.
-        if _global.current_event == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
+        if _global.current_event == 'midcast' and not _settings.demo_mode then
             windower.packets.inject_outgoing(command_registry[ts].proposed_packet:byte(1), command_registry[ts].proposed_packet)
         end
     else
@@ -136,7 +131,7 @@ function equip_sets(swap_type, ts, ...)
                 end
             end
 
-            if _global.current_event == 'midcast' and command_registry[ts] and command_registry[ts].proposed_packet and not _settings.demo_mode then
+            if _global.current_event == 'midcast' and not _settings.demo_mode then
                 windower.packets.inject_outgoing(command_registry[ts].proposed_packet:byte(1), command_registry[ts].proposed_packet)
             end
 
@@ -158,34 +153,15 @@ function equip_sets(swap_type, ts, ...)
         end
     end
 
-    windower.debug(_global.current_event .. ' exit')
+    windower.debug(_global.current_event .. ' equip changes completed')
 
     if type(swap_type) == 'function' then
         return unpack(results)
     end
 
-    return equip_sets_exit(swap_type, ts, val1)
-end
-
-
------------------------------------------------------------------------------------
---Name: equip_sets_exit(swap_type, ts, val1)
---Desc: Cleans up the global table and leaves equip_sets properly.
---Args:
----- swap_type - Current swap type for equip_sets
----- ts - Current index of command_registry
----- val1 - First argument of equip_sets
------------------------------------------------------------------------------------
---Returns:
----- none
------------------------------------------------------------------------------------
-function equip_sets_exit(swap_type, ts, val1)
-    if command_registry[ts] then
-        table.update(command_registry[ts], _global)
-    end
     if _global.current_event == 'pretarget' then
-        if command_registry[ts].new_target then
-            val1.target = command_registry[ts].new_target -- Switch target, if it is requested.
+        if _global.new_target then
+            val1.target = _global.new_target -- Switch target, if it is requested.
 
             if val1.prefix == '/item' then
                 if val1.target.type ~= 'NONE' and bit.band(val1.target.spawn_type, 2) == 2 and find_inventory_item(val1.id) then
@@ -202,36 +178,39 @@ function equip_sets_exit(swap_type, ts, val1)
         end
 
         if filter_precast(val1) then
-            if command_registry[ts].pretarget_cast_delay == 0 then
+            if _global.pretarget_cast_delay == 0 then
                 equip_sets('precast', ts, val1)
             else
-                equip_sets:schedule(command_registry[ts].pretarget_cast_delay, 'precast', ts, val1)
+                equip_sets:schedule(_global.pretarget_cast_delay, 'precast', ts, val1)
             end
             return true
         end
 
         msg.debugging('No valid target at end of pretarget (' .. storedcommand .. ' ' .. val1.target.raw .. ')')
-        command_registry:delete_entry(ts)
         return storedcommand .. ' ' .. val1.target.raw
     elseif _global.current_event == 'precast' then
+        local proposed_packet
         if val1.action_type == 'Trade' then
-            command_registry[ts].proposed_packet = assemble_menu_item_packet(val1.target.id, val1.target.index, val1.id)
+            proposed_packet = assemble_menu_item_packet(val1.target.id, val1.target.index, val1.id)
         elseif val1.action_type == 'Item' then
-            command_registry[ts].proposed_packet = assemble_use_item_packet(val1.target.id, val1.target.index, val1.id)
+            proposed_packet = assemble_use_item_packet(val1.target.id, val1.target.index, val1.id)
         else
-            command_registry[ts].proposed_packet = assemble_action_packet(val1.target.id, val1.target.index, outgoing_action_category_table[unify_prefix[val1.prefix]], val1.id, command_registry[ts].target_arrow)
+            proposed_packet = assemble_action_packet(val1.target.id, val1.target.index, outgoing_action_category_table[unify_prefix[val1.prefix]], val1.id, _global.target_arrow)
         end
 
-        if not command_registry[ts].proposed_packet then
+        if not proposed_packet then
             msg.debugging('Packet assembly failed for mysterious and perplexing reasons')
-            command_registry:delete_entry(ts)
             return
         end
 
-        if command_registry[ts].precast_cast_delay == 0 then
-            send_action(ts)
+        ts = command_registry:new_entry(val1)
+        command_registry[ts].proposed_packet = proposed_packet
+
+        if _global.precast_cast_delay == 0 then
+            equip_sets('midcast', ts, val1)
         else
-            send_action:schedule(command_registry[ts].precast_cast_delay, ts)
+            command_registry[ts].precast_cast_delay = _global.precast_cast_delay
+            equip_sets:schedule(_global.precast_cast_delay, 'midcast', ts, val1)
         end
     elseif _global.current_event == 'midcast' and _settings.demo_mode then
         command_registry[ts].midaction = false
@@ -287,21 +266,6 @@ function user_pcall2(str, ...)
             msg.addon_msg(123, windower.to_shift_jis(tostring(str)) .. '() exists but is not a function')
         end
     end
-end
-
-
------------------------------------------------------------------------------------
---Name: send_action(ts)
---Desc: Sends the cued action packet, if it exists.
---Args:
----- ts - index for a command_registry entry that includes an action packet (hopefully)
------------------------------------------------------------------------------------
---Returns:
----- none
------------------------------------------------------------------------------------
-function send_action(ts)
-    command_registry[ts].midaction = true
-    equip_sets('midcast', ts, command_registry[ts].spell)
 end
 
 

@@ -131,7 +131,6 @@ windower.register_event('outgoing text', function(original, modified)
     end
 
     if filter_precast(spell) then
-        local ts = command_registry:new_entry(spell)
         equip_sets('precast', ts, spell)
         return true
     end
