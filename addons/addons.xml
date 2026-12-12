@@ -885,4 +885,11 @@
     <bugtracker>https://github.com/Windower/Lua/issues</bugtracker>
     <support>https://discord.gg/aUrHCvk</support>
   </addon>
+   <addon>
+    <name>LimbusMatters</name>
+    <author>Staticvoid</author>
+    <description>Addon for tracking and displaying data, 5 weekly climbs & Code (auto-reset Sundays at JP midnight indefinitely), matters obtained, 5k chests, chest open order and more for Limbus.</description>
+    <bugtracker>https://github.com/Windower/Lua/issues</bugtracker>
+    <support>https://discord.gg/aUrHCvk</support>
+  </addon>
 </addons>
