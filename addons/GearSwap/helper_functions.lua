@@ -758,7 +758,11 @@ end
 -----------------------------------------------------------------------------------
 function filter_precast(spell)
     if not spell.target.id or not spell.target.index then
-        if debugging.general then msg.debugging('No target id or index') end
+        msg.debugging('No target id or index')
+        return false
+    elseif spell.action_type == 'Trade' and spell.target.distance > 6 then
+        return false
+    elseif spell.action_type == 'Item' and not find_usable_item(spell.id) then
         return false
     end
     return true
@@ -809,12 +813,12 @@ end
 -----------------------------------------------------------------------------------
 function cmd_reg:new_entry(sp)
     local ts = os.time()
-    while rawget(self,ts) do
-        ts = ts+0.001
+    while rawget(self, ts) do
+        ts = ts + 0.001
     end
-    rawset(self,ts,{pretarget_cast_delay=0, precast_cast_delay=0, cancel_spell=false, new_target=false, current_event='nascent', spell=sp, timestamp=ts,target_arrow={x=0,y=0,z=0}})
+    rawset(self, ts, {spell = sp, timestamp = ts})
     if debugging.command_registry then
-        msg.addon_msg(123,'Creating a new command_registry entry: '..windower.to_shift_jis(tostring(ts)..' '..tostring(self[ts])))
+        msg.addon_msg(123, 'Creating a new command_registry entry: ' .. windower.to_shift_jis(tostring(ts) .. ' ' .. tostring(self[ts])))
     end
     return ts
 end

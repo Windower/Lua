@@ -25,7 +25,7 @@
 --SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 _addon.name = 'GearSwap'
-_addon.version = '0.940'
+_addon.version = '0.950'
 _addon.author = 'Byrth'
 _addon.commands = {'gs','gearswap'}
 
@@ -140,7 +140,6 @@ windower.register_event('load',function()
 
     if world.logged_in then
         refresh_user_env()
-        if debugging.general then windower.send_command('@unload spellcast;') end
     end
 end)
 

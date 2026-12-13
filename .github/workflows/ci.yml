@@ -1,0 +1,27 @@
+name: Continuous Integration
+
+on:
+  push:
+    branches: [ "dev" ]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.repository == 'Windower/Lua'
+    runs-on: windows-2025-vs2026
+    steps:
+    - uses: actions/checkout@v6
+    - name: Check out Windower server repo
+      uses: actions/checkout@v6
+      with:
+        repository: Windower/Server
+        path: .server
+        token: ${{secrets.WINDOWER_SERVER_REPO_PAT}}
+    - name: Upload artifacts to Windower server
+      uses: ./.server/.github/actions/upload
+      with:
+        api-key: ${{secrets.WINDOWER_SERVER_API_KEY}}
+        repository: ${{github.event.repository.name}}
+        directory: addons
