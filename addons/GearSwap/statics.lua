@@ -213,11 +213,11 @@ for i=0,15 do
     injected_equipment_registry[i] = L{}
 end
 
+global_init = {pretarget_cast_delay = 0, precast_cast_delay = 0, cancel_spell = false, new_target = false, target_arrow = {x = 0, y = 0, z = 0}}
 
 _global = make_user_table()
-_global.pretarget_cast_delay = 0
-_global.precast_cast_delay = 0
-_global.cancel_spell = false
+_global.target_arrow = {}
+_global = table.update(_global, global_init, true)
 _global.current_event = 'None'
 
 _settings = {debug_mode = false, demo_mode = false, show_swaps = false}
