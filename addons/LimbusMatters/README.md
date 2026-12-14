@@ -1,8 +1,8 @@
-# LimbusMatters 1.2™
+# LimbusMatters 1.2.1
 
 **A Limbus progress tracker for Windower 4 (Final Fantasy XI).**
 
-LimbusMatters™ helps you keep track of your progress through **Temenos** and **Apollyon** without having to remember which data you've collected or which chest should come next; With the help of this addon you no longer need to reference the information, it is right in front of you.
+LimbusMatters helps you keep track of your progress through **Temenos** and **Apollyon** without having to remember which data you've collected or which chest should come next; With the help of this addon you no longer need to reference the information, it is right in front of you.
 
 ## Features
 
@@ -21,7 +21,7 @@ LimbusMatters™ helps you keep track of your progress through **Temenos** and *
 
 | Command | Description |
 | --- | --- |
-| `//lm sync` | Sends the chest-opening order from the character issuing the command to all other characters currently running LimbusMatters™. |
+| `//lm sync` | Sends the chest-opening order from the character issuing the command to all other characters currently running LimbusMatters. |
 | `//lm matters / history` | Displays the full history of matters received each week from both Limbii. |
 
 ### Synchronizing chest order
@@ -44,7 +44,7 @@ Enter this command to show the number of Matters you have gotten each week and t
 
 ## How it works
 
-LimbusMatters™ detects whether you're in **Temenos** or **Apollyon** and displays the corresponding data and progress. It tracks temporary floor-data items, records chest-opening order, and shows your weekly climb count and Code status.
+LimbusMatters detects whether you're in **Temenos** or **Apollyon** and displays the corresponding data and progress. It tracks temporary floor-data items, records chest-opening order, and shows your weekly climb count and Code status.
 
 The display uses visual indicators to make it easier to see what you've collected and what remains. Chest-order information helps you decide which chest to open next Always open the chest with the silver indicator below. The gold indicator shows where you last received 5k units. (This is initialized as the most recently opened chest in the order tracking.)
 
@@ -74,4 +74,4 @@ The display uses visual indicators to make it easier to see what you've collecte
 
 ---
 
-*LimbusMatters™ is a third-party Windower addon for Final Fantasy XI and is not affiliated with Square Enix.*
+*LimbusMatters is a third-party Windower addon for Final Fantasy XI and is not affiliated with Square Enix.*
