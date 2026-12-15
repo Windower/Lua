@@ -105,7 +105,7 @@ local function load_character_settings()
 end
 -- Attempt immediately if character information is available.
 load_character_settings()
-
+--Helper for the dynamic message ID update system.
 local function get_climb_message_id(area)
     if area == 'Temenos' then
         return tonumber(settings.temenos_message_id) or 7281
@@ -114,7 +114,6 @@ local function get_climb_message_id(area)
     end
     return nil
 end
-
 -- Tables and variables
 local chest_npcs = {
     Temenos = {
@@ -130,6 +129,7 @@ local chest_npcs = {
         [16933566] = 'SE4',
     },
 }
+--We look at shards to track 5k chest opens since the user only gets 3k if their units are capped.
 local RACE_SHARDS = {
     [1] = 10006, [2] = 10006,  -- Hume M&F:     Hope
     [3] = 10007, [4] = 10007,  -- Elvaan M&F:   Trust
@@ -199,7 +199,6 @@ local limbus_data = {
         {name = 'Code', id = 10045},
     },
 }
-
 local chest_check_until = 0
 local MESSAGE_ID_RANGE = 5
 local check_sound = windower.addon_path .. 'assets/check.wav'
@@ -211,7 +210,7 @@ local last_interacted_area = nil
 local floor_flicker = true
 local time_change_event = nil
 local status_change_event = nil
-
+--Handle chest open order.
 local function add_table_entry(zone, entry)
     local t = settings.limbus_chest_order[zone]
     if not t or not t[entry] then
@@ -245,7 +244,7 @@ local function add_table_entry(zone, entry)
     config.save(settings)
     return true
 end
-
+--Synchronize all characters chest open order with the sender. (Multibox)
 local function sync_chest_data(chestdata)
     settings.limbus_chest_order = chestdata
     config.save(settings)
@@ -285,7 +284,7 @@ local display_settings = {
     },
     padding = 3,
 }
-
+--Initialize the text object as 'display'
 local display = texts.new('', display_settings)
 display:hide()
 
@@ -295,13 +294,12 @@ local AZURE = '\\cs(40,75,235)'
 local SILVER = '\\cs(192,192,192)'
 local MINT = '\\cs(0,223,255)'
 local RESET = '\\cr'
-
+--Helper as part of tracking 5k chests operations.
 local function get_player_shard_id()
     local player = windower.ffxi.get_mob_by_target('me')
     return player and RACE_SHARDS[player.race]
 end
-
--- Present in one of the Limbii
+-- Present in one of the Limbii.
 local function get_area(zone)
     if zone == 37 then
         return 'Temenos'
@@ -310,7 +308,7 @@ local function get_area(zone)
     end
     return nil
 end
-
+--Grab next chest to open for display. (Silver indicator)
 local function get_next_chest(area)
     if not area then
         return nil
@@ -323,7 +321,6 @@ local function get_next_chest(area)
     local highest_rank = 0
     for name, rank in pairs(order) do
         rank = tonumber(rank)
-
         if rank and rank > highest_rank then
             highest_rank = rank
             next_chest = name
@@ -331,7 +328,7 @@ local function get_next_chest(area)
     end
     return next_chest
 end
-
+--Floor data tracking.
 local function get_temp_items()
     local owned = {}
     local items = windower.ffxi.get_items(3)
@@ -346,15 +343,11 @@ local function get_temp_items()
     return owned
 end
 
-
 local function build_display(area)
     if not area or not limbus_data[area] then
         return ''
     end
-    local lines = {
-        '   ' .. area:upper() .. ' DATA',
-        '  Climbs: ' .. (climbs[area] or 0) .. '/5'
-    }
+    local lines = {'   ' .. area:upper() .. ' DATA', '  Climbs: ' .. (climbs[area] or 0) .. '/5'}
     local column_names = area == 'Temenos' and {'N', 'W', 'E', 'C'} or {'NW', 'SW', 'NE', 'SE'}
     local COLUMN_WIDTH, COLUMN_GAP = 3, ' '
     local owned = get_temp_items()
@@ -364,9 +357,7 @@ local function build_display(area)
         columns[name] = {}
     end
     for _, floor in ipairs(limbus_data[area]) do
-
         local column = area == 'Temenos' and floor.name:match('^([NWEC])') or floor.name:match('^(%a%a)')
-
         if column and columns[column] then
             table.insert(columns[column], floor)
         end
@@ -435,7 +426,8 @@ local function update_display()
 end
 
 local flicker_running = false
-
+--Give the user the ability to quickly and easily see current floor in relation to climb progress.
+--Superwarp's '//sw random'   allows users to complete climbs without getting stuck behind other players while also not having to think about which floor they want to go to.
 local function start_floor_flicker()
     if flicker_running then
         return
@@ -453,7 +445,7 @@ local function start_floor_flicker()
     end
     coroutine.schedule(tick, 0.5)
 end
-
+-- (Gold indicator)
 local function record_last_5k(area, chest)
     if not area or not chest then
         return
@@ -473,7 +465,7 @@ if info then
 end
 local JST_OFFSET = 9 * 60 * 60
 local WEEK_SECONDS = 7 * 24 * 60 * 60
-
+--Establish the week we are in.
 local function get_climb_week()
     local now = os.time()
     local jst_now = now + JST_OFFSET
@@ -486,7 +478,7 @@ local MATTER_IDS = {
     Temenos = 9999,
     Apollyon = 10000,
 }
-
+--We use this to count our matters and also to count our shards as part of 5k chest tracking.
 local function get_item_count(area, shard)
     local item_id
     if shard then
@@ -515,7 +507,7 @@ local function get_item_count(area, shard)
     end
     return total
 end
-
+--If we got a matter from chest, record the results as part of current week's data table.
 local function record_matter(area, count)
     if not MATTER_IDS[area] then
         return
@@ -547,7 +539,7 @@ local function record_matter(area, count)
         ' \nTotal held: ' .. get_item_count(area)
     )
 end
-
+--Call our matter history on load or when '//lm matter' command is executed.
 local function show_matter_history()
     local history = settings.matter_history or {}
     local weeks = {}
@@ -585,19 +577,7 @@ local function show_matter_history()
         )
     )
 end
-
-local function show_matter_count()
-    local alabaster = get_item_count('Temenos')
-    local murky = get_item_count('Apollyon')
-    windower.add_to_chat(207,
-        string.format(
-            '  Matters\n-----------\n Alabaster: %d \n Murky: %d',
-            alabaster,
-            murky
-        )
-    )
-end
-
+--Check climb week.
 local function check_weekly_reset()
     local current_week = get_climb_week()
     if tonumber(settings.climb_week) ~= current_week then
@@ -641,7 +621,7 @@ local function begin_chest_check()
         end
     end, 6)
 end
-
+--Handle all relevent operations when receiving data. Processing is early exited unless inside Limbus and temp item.
 windower.register_event('add item', function(bag, index, id, count)
     if not current_area or bag ~= 3 then -- If not in one of the Limbii AND dealing with Temp. Item skip processing
         return
@@ -771,7 +751,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
     end
     local setting_key = current_area == 'Temenos' and 'temenos_message_id' or 'apollyon_message_id'
     local new_climbs = 5 - remaining
-    -- If its our known MSG ID process them shitz.
+    -- If its our known MSG ID process it.
     if msg_id == expected_id then
         check_weekly_reset()
         climbs[current_area] = new_climbs
@@ -798,7 +778,8 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
         return
     end
     check_weekly_reset()
-    -- If it passes our checks and we have the new MSG ID update the MSG ID and save it to xml.
+    -- If it passes our checks and we have the new MSG ID then update the MSG ID and save it to xml.
+    -- This is to future proof the addon and allow the addon to update itself indefinitely and continue to track and handle the work.
     windower.add_to_chat(207,'LimbusMatters: ' .. current_area ..' Message ID changed: ' ..expected_id .. ' -> ' .. msg_id)
     settings[setting_key] = msg_id
     climbs[current_area] = new_climbs
@@ -808,7 +789,7 @@ windower.register_event('incoming chunk', function(id, data, modified, injected,
     update_display()
     windower.add_to_chat(207,current_area .. ' climbs: ' ..new_climbs .. '/5')
 end)
-
+--Register our relevent events only when we are in one of the two Limbus zones.
 local function register_limbus_events()
     if not time_change_event then
         time_change_event = windower.register_event('time change', function()
@@ -913,7 +894,7 @@ windower.register_event('login', function()
     end
     reseed_random()
 end)
-
+--Display random message on load. This is an idea i've been playing with; We learn over time.
 local function random_message()
     local numero = math.random(1,100)
     if numero < 20 then
@@ -954,7 +935,7 @@ windower.register_event('load', function()
         end,10)
     end
 end)
-
+--Handles synchronizing chest order open tracking. (Multibox)
 windower.register_event('ipc message', function(msg)
     local args = msg:split(' ')
     local cmd = args[1]
