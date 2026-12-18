@@ -670,7 +670,7 @@ fields.outgoing[0x050] = {
     {ctype='data[1]',           label='_junk1'}                                 -- 07
 }
 
-types.equipset = L{
+types.equipset = {
     {ctype='unsigned char',     label='Inventory Index',    fn=invp+{0x0A}},    -- 00
     {ctype='unsigned char',     label='Equipment Slot',     fn=slot},           -- 01
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 02
@@ -694,7 +694,7 @@ fields.outgoing[0x051] = function(data, count)
     })
 end
 
-types.equipset_build = L{
+types.equipset_build = {
     {ctype='boolbit',           label='Active'},                                -- 00
     {ctype='bit',               label='_unknown1'},                             -- 00
     {ctype='bit[6]',            label='Bag',                fn=bag},            -- 00
@@ -712,7 +712,7 @@ fields.outgoing[0x052] = {
     {ref=types.equipset_build,  res={'slots', 0x00},        count=0x10},        -- 0C
 }
 
-types.lockstyleset = L{
+types.lockstyleset = {
     {ctype='unsigned char',     label='Inventory Index'},                       -- 00
     {ctype='unsigned char',     label='Equipment Slot',     fn=slot},           -- 01
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 02
@@ -1287,7 +1287,7 @@ fields.outgoing[0x118] = {
     {ctype='char[3]',           label='_unknown2'},                             -- 05
 }
 
-types.job_level = L{
+types.job_level = {
     {ctype='unsigned char',     label='Level'},                                 -- 00
 }
 
@@ -1606,10 +1606,10 @@ do
     end
 end
 
-types.job_master= L{
+types.job_master= {
     {ctype='boolbit', label='Master'}
 }
-types.job_master_level= L{
+types.job_master_level= {
     {ctype='unsigned char', label='Master Level'}
 }
 
@@ -1697,7 +1697,7 @@ fields.incoming[0x01C] = {
     {ctype='data[28]',          label='_padding2',          const=''},          -- 48
 }
 
-types.bagbits= L{
+types.bagbits= {
     {ctype='boolbit', label='Finished'}
 }
 -- Finish Inventory
@@ -2335,7 +2335,7 @@ fields.incoming[0x03A] = {
     {ctype='unsigned char',     label='_junk1'},                               -- 13   Deleting this has no effect
 }
 
-types.shop_item = L{
+types.shop_item = {
     {ctype='unsigned int',      label='Price',              fn=gil},            -- 00
     {ctype='unsigned short',    label='Item',               fn=item},           -- 04
     {ctype='unsigned short',    label='Shop Slot'},                             -- 08
@@ -2366,7 +2366,7 @@ fields.incoming[0x03E] = {
     {ctype='data[3]',           label='_junk1'},                                -- 05
 }
 
-types.blacklist_entry = L{
+types.blacklist_entry = {
     {ctype='unsigned int',      label='ID'},                                    -- 00
     {ctype='char[16]',          label='Name'},                                  -- 04
 }
@@ -3152,12 +3152,12 @@ fields.incoming[0x061] = {
     {ctype='unsigned int',      label='Required Exemplar Points'},              -- 6C
 }
 
-types.combat_skill = L{
+types.combat_skill = {
     {ctype='bit[15]',           label='Level'},                                 -- 00
     {ctype='boolbit',           label='Capped'},                                -- 01
 }
 
-types.craft_skill = L{
+types.craft_skill = {
     {ctype='bit[5]',            label='Rank',               fn=srank},          -- 00
     {ctype='bit[10]',           label='Level'},                                 -- 00
     {ctype='boolbit',           label='Capped'},                                -- 01
@@ -3221,7 +3221,7 @@ func.incoming[0x063][0x04] = {
     {ctype='data[32]',          label='Variants Bitfield'},                     -- 94   Does not show normal monsters, only variants. Bit is 1 if the variant is owned. Length is an estimation including the possible padding.
 }
 
-types.job_point_info = L{
+types.job_point_info = {
     {ctype='unsigned short',    label='Capacity Points'},                       -- 00
     {ctype='unsigned short',    label='Job Points'},                            -- 02
     {ctype='unsigned short',    label='Spent Job Points'},                      -- 04
@@ -3295,7 +3295,7 @@ fields.incoming[0x068] = {
     {ctype='char*',             label='Pet Name'},                              -- 18
 }
 
-types.synth_skills = L{
+types.synth_skills = {
     {ctype='bit[6]',            label='Skill'},                                 -- 1A - 1D:0
     {ctype='boolbit',           label='Skillup Allowed'},                       -- 1A - 1D:6
     {ctype='boolbit',           label='Desynth'},                               -- 1A - 1D:7
@@ -3344,7 +3344,7 @@ enums[0x075] = {
     [3] = 'Timer and Bars',
 }
 
-types.bars = L{
+types.bars = {
     {ctype='unsigned char',     label='Bar Progress'},                          -- 28   0xFF if inactive
     {ctype='data[3]',           label='_unknown4'},                             -- 29   Observed 0x000000 if active, 0xFFFFF7 if inactive
     {ctype='char[16]',          label='Bar String'},                            -- 2C   Bar 1 for mask/izzat | Bar 2 Main slot | Bar 3 Sub slot | Bar 4 Ranged slot | Bar 5 Neck slot
@@ -3375,7 +3375,7 @@ func.incoming[0x075].bars = {
 -- Buff IDs go can over 0xFF, but in the packet each buff only takes up one byte.
 -- To address that there's a 8 byte bitmask starting at 0x4C where each 2 bits
 -- represent how much to add to the value in the respective byte.
-types.party_buff_entry = L{
+types.party_buff_entry = {
     {ctype='unsigned int',      label='ID',                 fn=id},             -- 00
     {ctype='unsigned short',    label='Index',              fn=index},          -- 04
     {ctype='unsigned short',    label='_unknown1'},                             -- 06
@@ -3413,7 +3413,7 @@ fields.incoming[0x082] = {
     {ctype='unsigned char',     label='Count'},                                 -- 0B   Number you bought
 }
 
-types.guild_entry = L{
+types.guild_entry = {
     {ctype='unsigned short',    label='Item',               fn=item},           -- 00
     {ctype='unsigned char',     label='Current Stock'},                         -- 02   Number in stock
     {ctype='unsigned char',     label='Max Stock'},                             -- 03   Max stock can hold
@@ -3453,7 +3453,7 @@ fields.incoming[0x086] = {
     {ctype='unsigned char',     label='_flags1'},                               -- 0B   Most significant bit (0x80) indicates whether the "close guild" message should be displayed.
 }
 
-types.merit_entry = L{
+types.merit_entry = {
     {ctype='unsigned short',    label='Merit'},                                 -- 00
     {ctype='unsigned char',     label='Next Cost'},                             -- 02
     {ctype='unsigned char',     label='Value'},                                 -- 03
@@ -3469,7 +3469,7 @@ fields.incoming[0x08C] = function(data, merits)
     }
 end
 
-types.job_point = L{
+types.job_point = {
     {ctype='unsigned short',    label='Job Point ID'},                          -- 00   32 potential values for every job, which means you could decompose this into a value bitpacked with job ID if you wanted
     {ctype='bit[10]',           label='_unknown1'},                             -- 02   Always 1 in cases where the ID is set at the moment. Zeroing this has no effect.
     {ctype='bit[6]',            label='Current Level'},                         -- 03   Current enhancement for this job point ID
@@ -3491,7 +3491,7 @@ fields.incoming[0x08D] = {
 -- Has a byte that seems to be either 02 or 03, but the packet is sent three times. There are two 02s.
 -- The second 02 packet contains different information after the ~48th content byte.
 
-types.alliance_member = L{
+types.alliance_member = {
     {ctype='unsigned int',      label='ID',                 fn=id},             -- 00
     {ctype='unsigned short',    label='Index',              fn=index},          -- 04
     {ctype='unsigned short',    label='Flags',              fn=bin+{2}},        -- 06
@@ -3551,7 +3551,7 @@ fields.incoming[0x0C8] = {
     {ctype='data[0x18]',        label='_unknown3',          const=''},          -- E0   Always 0?
 }
 
-types.check_item = L{
+types.check_item = {
     {ctype='unsigned short',    label='Item',               fn=item},           -- 00
     {ctype='unsigned char',     label='Slot',               fn=slot},           -- 02
     {ctype='unsigned char',     label='_unknown1'},                             -- 03
@@ -3873,7 +3873,7 @@ fields.incoming[0x110] = {
     {ctype='char[6]',           label='_unknown2'},                             -- 0A   Currently all 0xFF'd, never seen it change.
 }
 
-types.roe_quest = L{
+types.roe_quest = {
     {ctype='bit[12]',           label='RoE Quest ID'},                          -- 00
     {ctype='bit[20]',           label='RoE Quest Progress'},                    -- 01
 }
@@ -4133,7 +4133,7 @@ fields.incoming[0x118] = {
     {ctype='signed int',        label='Apollyon Units'},                            -- 9C
 }
 
-types.ability_recast = L{
+types.ability_recast = {
     {ctype='unsigned short',    label='Duration',           fn=div+{1}},        -- 00
     {ctype='unsigned char',     label='_unknown1',          const=0x00},        -- 02
     {ctype='unsigned char',     label='Recast',             fn=arecast},        -- 03
