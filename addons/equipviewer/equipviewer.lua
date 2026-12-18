@@ -26,7 +26,7 @@
         SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
 _addon.name = 'Equipviewer'
-_addon.version = '3.3.1'
+_addon.version = '3.3.2'
 _addon.author = 'Tako, Rubenator'
 _addon.commands = { 'equipviewer', 'ev' }
 
@@ -130,6 +130,20 @@ local function get_equipped_item(slotName, slotId, bag, index)
     return item_data.id, item_data.count
 end
 
+-- true when a cached icon is missing, truncated or fully transparent
+-- (e.g. extracted while the item dats were in a format icon_extractor did not read)
+local function icon_is_blank(icon_path)
+    local f = io.open(icon_path, 'rb')
+    if not f then return true end
+    local data = f:read('*a')
+    f:close()
+    if not data or #data < 0x7A + 0x1000 then return true end
+    for i = 0x7A + 4, #data, 4 do -- alpha byte of each 32-bit pixel
+        if data:byte(i) ~= 0 then return false end
+    end
+    return true
+end
+
 -- desc: Updates the ui object(s) for the given slot
 local function update_equipment_slot(source, slot, bag, index, item, count)
     local slot_data = equipment_data[slot]
@@ -158,7 +172,7 @@ local function update_equipment_slot(source, slot, bag, index, item, count)
             slot_data.item_id = item
             local icon_path = string.format('%sicons/%s.bmp', windower.addon_path, slot_data.item_id)
 
-            if not windower.file_exists(icon_path) then
+            if not windower.file_exists(icon_path) or icon_is_blank(icon_path) then
                 icon_extractor.item_by_id(slot_data.item_id, icon_path)
             end
             if windower.file_exists(icon_path) then
