@@ -154,7 +154,7 @@ local time_ms = time .. function(val) return val/1000 end
 
 local dir
 do
-    local dir_sets = L{'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW', 'N', 'NNE', 'NE', 'ENE', 'E'}
+    local dir_sets = {'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW', 'N', 'NNE', 'NE', 'ENE', 'E'}
 
     dir = function(val)
         return dir_sets[((val + 8) / 16):floor() + 1]
@@ -355,14 +355,14 @@ end
 -- Zone In 1
 -- Likely triggers specific incoming packets.
 -- Does not trigger any packets when randomly injected.
-fields.outgoing[0x00C] = L{
+fields.outgoing[0x00C] = {
     {ctype='int',               label='_unknown1'},                             -- 04   Always 00s?
     {ctype='int',               label='_unknown2'},                             -- 04   Always 00s?
 }
 
 -- Client Leave
 -- Last packet sent when zoning. Disconnects from the zone server.
-fields.outgoing[0x00D] = L{
+fields.outgoing[0x00D] = {
     {ctype='unsigned char',     label='_unknown1'},                             -- 04   Always 00?
     {ctype='unsigned char',     label='_unknown2'},                             -- 05   Always 00?
     {ctype='unsigned char',     label='_unknown3'},                             -- 06   Always 00?
@@ -372,19 +372,19 @@ fields.outgoing[0x00D] = L{
 -- Zone In 2
 -- Likely triggers specific incoming packets.
 -- Does not trigger any packets when randomly injected.
-fields.outgoing[0x00F] = L{
+fields.outgoing[0x00F] = {
     {ctype='data[32]',          label='_unknown1'},                             -- 04   Always 00s?
 }
 
 -- Zone In 3
 -- Likely triggers specific incoming packets.
 -- Does not trigger any packets when randomly injected.
-fields.outgoing[0x011] = L{
+fields.outgoing[0x011] = {
     {ctype='int',               label='_unknown1'},                             -- 04   Always 02 00 00 00?
 }
 
 -- Standard Client
-fields.outgoing[0x015] = L{
+fields.outgoing[0x015] = {
     {ctype='float',             label='X'},                                     -- 04
     {ctype='float',             label='Z'},                                     -- 08
     {ctype='float',             label='Y'},                                     -- 0C
@@ -398,13 +398,13 @@ fields.outgoing[0x015] = L{
 }
 
 -- Update Request
-fields.outgoing[0x016] = L{
+fields.outgoing[0x016] = {
     {ctype='unsigned short',    label='Target Index',       fn=index},          -- 04
     {ctype='unsigned short',    label='_junk1'},                                -- 06
 }
 
 -- NPC Race Error
-fields.outgoing[0x017] = L{
+fields.outgoing[0x017] = {
     {ctype='unsigned short',    label='NPC Index',          fn=index},          -- 04
     {ctype='unsigned short',    label='_unknown1'},                             -- 06
     {ctype='unsigned int',      label='NPC ID',                fn=id},          -- 08
@@ -435,7 +435,7 @@ enums['action'] = {
 }
 
 -- Action
-fields.outgoing[0x01A] = L{
+fields.outgoing[0x01A] = {
     {ctype='unsigned int',      label='Target',             fn=id},             -- 04
     {ctype='unsigned short',    label='Target Index',       fn=index},          -- 08
     {ctype='unsigned short',    label='Category',           fn=e+{'action'}},   -- 0A
@@ -447,12 +447,12 @@ fields.outgoing[0x01A] = L{
 }
 
 -- /volunteer
-fields.outgoing[0x01E] = L{
+fields.outgoing[0x01E] = {
     {ctype='char*',             label='Target Name'},                           -- 04  null terminated string. Length of name to the nearest 4 bytes.
 }
 
 -- Drop Item
-fields.outgoing[0x028] = L{
+fields.outgoing[0x028] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 08
     {ctype='unsigned char',     label='Inventory Index',    fn=invp+{0x08}},    -- 09
@@ -460,7 +460,7 @@ fields.outgoing[0x028] = L{
 }
 
 -- Move Item
-fields.outgoing[0x029] = L{
+fields.outgoing[0x029] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 08
     {ctype='unsigned char',     label='Target Bag',         fn=bag},            -- 09
@@ -470,7 +470,7 @@ fields.outgoing[0x029] = L{
 
 -- Translate
 -- German and French translations appear to no longer be supported.
-fields.outgoing[0x02B] = L{
+fields.outgoing[0x02B] = {
     {ctype='unsigned char',     label='Starting Language'},                     -- 04   0 == JP, 1 == EN
     {ctype='unsigned char',     label='Ending Language'},                       -- 05   0 == JP, 1 == EN
     {ctype='unsigned short',    label='_unknown1',          const=0x0000},      -- 06
@@ -478,7 +478,7 @@ fields.outgoing[0x02B] = L{
 }
 
 -- Trade request
-fields.outgoing[0x032] = L{
+fields.outgoing[0x032] = {
     {ctype='unsigned int',      label='Target',             fn=id},             -- 04
     {ctype='unsigned short',    label='Target Index',       fn=index},          -- 08
     {ctype='data[2]',           label='_junk1'}                                 -- 0A
@@ -492,13 +492,13 @@ enums[0x033] = {
 
 -- Trade confirm
 -- Sent when accepting, confirming or canceling a trade
-fields.outgoing[0x033] = L{
+fields.outgoing[0x033] = {
     {ctype='unsigned int',      label='Type',               fn=e+{0x033}},      -- 04
     {ctype='unsigned int',      label='Trade Count'}                            -- 08   Necessary to set if you are receiving items, comes from incoming packet 0x023
 }
 
 -- Trade offer
-fields.outgoing[0x034] = L{
+fields.outgoing[0x034] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned short',    label='Item',               fn=item},           -- 08
     {ctype='unsigned char',     label='Inventory Index',    fn=inv+{0}},        -- 0A
@@ -506,7 +506,7 @@ fields.outgoing[0x034] = L{
 }
 
 -- Menu Item
-fields.outgoing[0x036] = L{
+fields.outgoing[0x036] = {
 -- Item order is Gil -> top row left-to-right -> bottom row left-to-right, but
 -- they slide up and fill empty slots
     {ctype='unsigned int',      label='Target',             fn=id},             -- 04
@@ -519,7 +519,7 @@ fields.outgoing[0x036] = L{
 }
 
 -- Use Item
-fields.outgoing[0x037] = L{
+fields.outgoing[0x037] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned int',      label='_unknown1'},                             -- 08   00 00 00 00 observed
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 0C
@@ -530,14 +530,14 @@ fields.outgoing[0x037] = L{
 }
 
 -- Sort Item
-fields.outgoing[0x03A] = L{
+fields.outgoing[0x03A] = {
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 04
     {ctype='unsigned char',     label='_unknown1'},                             -- 05
     {ctype='unsigned short',    label='_unknown2'},                             -- 06
 }
 
 -- Blacklist (add/delete)
-fields.outgoing[0x03D] = L{
+fields.outgoing[0x03D] = {
     {ctype='int',               label='_unknown1'},                             -- 04  Looks like a player ID, but does not match the sender or the receiver.
     {ctype='char[16]',          label='Name'},                                  -- 08  Character name
     {ctype='bool',              label='Add/Remove'},                            -- 18  0 = add, 1 = remove
@@ -545,18 +545,18 @@ fields.outgoing[0x03D] = L{
 }
 
 -- Lot item
-fields.outgoing[0x041] = L{
+fields.outgoing[0x041] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 04
 }
 
 -- Pass item
-fields.outgoing[0x042] = L{
+fields.outgoing[0x042] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 04
 }
 
 -- Servmes
 -- First 4 bytes resemble the first 4 bytes of the incoming servmessage packet
-fields.outgoing[0x04B] = L{
+fields.outgoing[0x04B] = {
     {ctype='unsigned char',     label='_unknown1'},                             -- 04  Always 1?
     {ctype='unsigned char',     label='_unknown2'},                             -- 05  Can be 1 or 0
     {ctype='unsigned char',     label='_unknown3'},                             -- 06  Always 1?
@@ -566,7 +566,7 @@ fields.outgoing[0x04B] = L{
 }
 
 -- Delivery Box
-fields.outgoing[0x04D] = L{
+fields.outgoing[0x04D] = {
     {ctype='unsigned char',     label='Type'},                                  -- 04
     --
 
@@ -591,12 +591,12 @@ enums['ah otype'] = {
 }
 
 func.outgoing[0x04E] = {}
-func.outgoing[0x04E].base = L{
+func.outgoing[0x04E].base = {
     {ctype='unsigned char',     label='Type',               fn=e+{'ah otype'}}, -- 04
 }
 
 -- Sent when putting an item up for auction (request)
-func.outgoing[0x04E][0x04] = L{
+func.outgoing[0x04E][0x04] = {
     {ctype='data[3]',           label='_unknown1'},                             -- 05
     {ctype='unsigned int',      label='Price',              fn=gil},            -- 08
     {ctype='unsigned short',    label='Inventory Index',    fn=inv+{0}},        -- 0C
@@ -606,18 +606,18 @@ func.outgoing[0x04E][0x04] = L{
 }
 
 -- Sent when checking your sale status
-func.outgoing[0x04E][0x05] = L{
+func.outgoing[0x04E][0x05] = {
     {ctype='char*',             label='_junk'},                                 -- 05
 }
 
 -- Sent when initially opening the AH menu
-func.outgoing[0x04E][0x0A] = L{
+func.outgoing[0x04E][0x0A] = {
     {ctype='unsigned char',     label='_unknown1',          const=0xFF},        -- 05
     {ctype='char*',             label='_junk'},                                 -- 06
 }
 
 -- Sent when putting an item up for auction (confirmation)
-func.outgoing[0x04E][0x0B] = L{
+func.outgoing[0x04E][0x0B] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 05
     {ctype='data[2]',           label='_unknown1'},                             -- 06
     {ctype='unsigned int',      label='Price',              fn=gil},            -- 08
@@ -628,19 +628,19 @@ func.outgoing[0x04E][0x0B] = L{
 }
 
 -- Sent when stopping an item from sale
-func.outgoing[0x04E][0x0C] = L{
+func.outgoing[0x04E][0x0C] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 05
     {ctype='char*',             label='_junk'},                                 -- 06
 }
 
 -- Sent after receiving the sale status list for each item
-func.outgoing[0x04E][0x0D] = L{
+func.outgoing[0x04E][0x0D] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 05
     {ctype='char*',             label='_junk'},                                 -- 06
 }
 
 -- Sent when bidding on an item
-func.outgoing[0x04E][0x0E] = L{
+func.outgoing[0x04E][0x0E] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 05
     {ctype='unsigned short',    label='_unknown3'},                             -- 06
     {ctype='unsigned int',      label='Price',              fn=gil},            -- 08
@@ -651,7 +651,7 @@ func.outgoing[0x04E][0x0E] = L{
 }
 
 -- Sent when taking a sold item from the list
-func.outgoing[0x04E][0x10] = L{
+func.outgoing[0x04E][0x10] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 05
     {ctype='char*',             label='_junk'},                                 -- 06
 }
@@ -659,11 +659,11 @@ func.outgoing[0x04E][0x10] = L{
 -- Auction Interaction
 fields.outgoing[0x04E] = function(data, type)
     type = type or data and data:byte(5)
-    return func.outgoing[0x04E].base  + (func.outgoing[0x04E][type] or L{})
+    return merge(func.outgoing[0x04E].base, func.outgoing[0x04E][type] or {})
 end
 
 -- Equip
-fields.outgoing[0x050] = L{
+fields.outgoing[0x050] = {
     {ctype='unsigned char',     label='Item Index',         fn=invp+{0x06}},    -- 04
     {ctype='unsigned char',     label='Equip Slot',         fn=slot},           -- 05
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 06
@@ -678,7 +678,7 @@ types.equipset = L{
 }
 
 func.outgoing[0x051] = {}
-func.outgoing[0x051].base = L{
+func.outgoing[0x051].base = {
     {ctype='unsigned char',     label='Count'},                                 -- 04
     {ctype='unsigned char[3]',  label='_unknown1'},                             -- 05   Same as _unknown1 in outgoing 0x052
 }
@@ -687,11 +687,11 @@ func.outgoing[0x051].base = L{
 fields.outgoing[0x051] = function(data, count)
     count = count or data:byte(5)
 
-    return func.outgoing[0x051].base + L{
+    return merge(func.outgoing[0x051].base, {
         -- Only the number given in Count will be properly populated, the rest is junk
         {ref=types.equipset,        count=count},                                   -- 08
         {ctype=('data[%u]'):format((16 - count) * 4), label='_junk1'},              -- 08 + 4 * count
-    }
+    })
 end
 
 types.equipset_build = L{
@@ -703,7 +703,7 @@ types.equipset_build = L{
 }
 
 -- Equipset Build
-fields.outgoing[0x052] = L{
+fields.outgoing[0x052] = {
     -- First 8 bytes are for the newly changed item
     {ctype='unsigned char',     label='New Equipment Slot', fn=slot},           -- 04
     {ctype='unsigned char[3]',  label='_unknown1'},                             -- 05
@@ -722,7 +722,7 @@ types.lockstyleset = L{
 }
 
 -- lockstyleset
-fields.outgoing[0x053] = L{
+fields.outgoing[0x053] = {
     -- First 4 bytes are a header for the set
     {ctype='unsigned char',     label='Count'},                                 -- 04
     {ctype='unsigned char',     label='Type'},                                  -- 05   0 = "Stop locking style", 1 = "Continue locking style", 3 = "Lock style in this way". Might be flags?
@@ -732,17 +732,17 @@ fields.outgoing[0x053] = L{
 
 -- End Synth
 -- This packet is sent after receiving a result when synthesizing.
-fields.outgoing[0x059] = L{
+fields.outgoing[0x059] = {
     {ctype='unsigned int',      label='_unknown1'},                             -- 04   Often 00 00 00 00, but 01 00 00 00 observed.
     {ctype='data[8]',           label='_junk1'}                                 -- 08   Often 00 00 00 00, likely junk from a non-zero'd buffer.
 }
 
 -- Conquest
-fields.outgoing[0x05A] = L{
+fields.outgoing[0x05A] = {
 }
 
 -- Dialogue options
-fields.outgoing[0x05B] = L{
+fields.outgoing[0x05B] = {
     {ctype='unsigned int',      label='Target',             fn=id},             -- 04
     {ctype='unsigned short',    label='Option Index'},                          -- 08
     {ctype='unsigned short',    label='_unknown1'},                             -- 0A
@@ -754,7 +754,7 @@ fields.outgoing[0x05B] = L{
 }
 
 -- Warp Request
-fields.outgoing[0x05C] = L{
+fields.outgoing[0x05C] = {
     {ctype='float',             label='X'},                                     -- 04
     {ctype='float',             label='Z'},                                     -- 08
     {ctype='float',             label='Y'},                                     -- 0C
@@ -768,7 +768,7 @@ fields.outgoing[0x05C] = L{
 }
 
 -- Outgoing emote
-fields.outgoing[0x05D] = L{
+fields.outgoing[0x05D] = {
     {ctype='unsigned int',      label='Target ID',          fn=id},             -- 04
     {ctype='unsigned short',    label='Target Index',       fn=index},          -- 08
     {ctype='unsigned char',     label='Emote',              fn=emote},          -- 0A
@@ -778,7 +778,7 @@ fields.outgoing[0x05D] = L{
 
 -- Zone request
 -- Sent when crossing a zone line.
-fields.outgoing[0x05E] = L{
+fields.outgoing[0x05E] = {
     {ctype='unsigned int',      label='Zone Line'},                             -- 04   This seems to be a fourCC consisting of the following chars:
                                                                                 --      'z' (apparently constant)
                                                                                 --      Region-specific char ('6' for Jeuno, '3' for Qufim, etc.)
@@ -792,14 +792,14 @@ fields.outgoing[0x05E] = L{
 }
 
 -- Equipment Screen, also observed when zoning
-fields.outgoing[0x061] = L{
+fields.outgoing[0x061] = {
     {ctype='data[4]',           label='_unknown1'},                             -- 04   Always zero?
 }
 
 -- Digging Finished
 -- This packet alone is responsible for generating the digging result, meaning that anyone that can inject
 -- this packet is capable of digging with 0 delay.
-fields.outgoing[0x063] = L{
+fields.outgoing[0x063] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned int',      label='_unknown1'},                             -- 08
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 0C
@@ -808,14 +808,14 @@ fields.outgoing[0x063] = L{
 }
 
 --"New" Key Item examination packet
-fields.outgoing[0x064] = L{
+fields.outgoing[0x064] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='data[0x40]',        label='flags'},                                 -- 08  These correspond to a particular section of the 0x55 incoming packet
     {ctype='unsigned int',      label='_unknown1'},                             -- 48  This field somehow denotes which half-0x55-packet the flags corresponds to
 }
 
 -- Party invite
-fields.outgoing[0x06E] = L{
+fields.outgoing[0x06E] = {
     {ctype='unsigned int',      label='Target',             fn=id},             -- 04   This is so weird. The client only knows IDs from searching for people or running into them. So if neither has happened, the manual invite will fail, as the ID cannot be retrieved.
     {ctype='unsigned short',    label='Target Index',       fn=index},          -- 08   00 if target not in zone
     {ctype='unsigned char',     label='Alliance'},                              -- 0A   05 for alliance, 00 for party or if invalid alliance target (the client somehow knows..)
@@ -823,19 +823,19 @@ fields.outgoing[0x06E] = L{
 }
 
 -- Party leaving
-fields.outgoing[0x06F] = L{
+fields.outgoing[0x06F] = {
     {ctype='unsigned char',     label='Alliance'},                              -- 04   05 for alliance, 00 for party
     {ctype='data[3]',           label='_junk1'}                                 -- 05
 }
 
 -- Party breakup
-fields.outgoing[0x070] = L{
+fields.outgoing[0x070] = {
     {ctype='unsigned char',     label='Alliance'},                              -- 04   02 for alliance, 00 for party
     {ctype='data[3]',           label='_junk1'}                                 -- 05
 }
 
 -- Kick
-fields.outgoing[0x071] = L{
+fields.outgoing[0x071] = {
     {ctype='data[6]',           label='_unknown1'},                             -- 04
     {ctype='unsigned char',     label='Kick Type'},                             -- 0A   0 for party, 1 for linkshell, 2 for alliance (maybe)
     {ctype='unsigned char',     label='_unknown2'},                             -- 0B
@@ -843,20 +843,20 @@ fields.outgoing[0x071] = L{
 }
 
 -- Party invite response
-fields.outgoing[0x074] = L{
+fields.outgoing[0x074] = {
     {ctype='bool',              label='Join',               fn=bool},           -- 04
     {ctype='data[3]',           label='_junk1'}                                 -- 05
 }
 
 --[[ -- Unnamed 0x76
 -- Observed when zoning (sometimes). Probably triggers some information to be sent (perhaps about linkshells?)
-fields.outgoing[0x076] = L{
+fields.outgoing[0x076] = {
     {ctype='unsigned char',     label='flag'},                                  -- 04   Only 01 observed
     {ctype='data[3]',           label='_junk1'},                                -- 05   Only 00 00 00 observed.
 }]]
 
 -- Change Permissions
-fields.outgoing[0x077] = L{
+fields.outgoing[0x077] = {
     {ctype='char[16]',          label='Target Name'},                           -- 04   Name of the person to give leader to
     {ctype='unsigned char',     label='Party Type'},                            -- 14   00 = party, 01 = linkshell, 02 = alliance
     {ctype='unsigned short',    label='Permissions'},                           -- 15   01 for alliance leader, 00 for party leader, 03 for linkshell "to sack", 02 for linkshell "to pearl"
@@ -864,12 +864,12 @@ fields.outgoing[0x077] = L{
 }
 
 -- Party list request (4 byte packet)
-fields.outgoing[0x078] = L{
+fields.outgoing[0x078] = {
 }
 
 -- Guild NPC Buy
 -- Sent when buying an item from a guild NPC
-fields.outgoing[0x082] = L{
+fields.outgoing[0x082] = {
     {ctype='unsigned short',    label='Item',               fn=item},           -- 08
     {ctype='unsigned char',     label='_unknown1',          const=0x00},        -- 0A
     {ctype='unsigned char',     label='Count'},                                 -- 0B   Number you are buying
@@ -877,7 +877,7 @@ fields.outgoing[0x082] = L{
 
 -- NPC Buy Item
 -- Sent when buying an item from a generic NPC vendor
-fields.outgoing[0x083] = L{
+fields.outgoing[0x083] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned short',    label='_unknown2'},                             -- 08   Redirection Index? When buying from a guild helper, this was the index of the real guild NPC.
     {ctype='unsigned char',     label='Shop Slot'},                             -- 0A   The same index sent in incoming packet 0x03C
@@ -889,7 +889,7 @@ fields.outgoing[0x083] = L{
 -- Sent when trying to sell an item to an NPC
 -- Clicking on the item the first time will determine the price
 -- Also sent automatically when finalizing a sale, immediately preceeding packet 0x085
-fields.outgoing[0x084] = L{
+fields.outgoing[0x084] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned short',    label='Item',               fn=item},           -- 08
     {ctype='unsigned char',     label='Inventory Index',    fn=inv+{0}},        -- 09   Inventory index of the same item
@@ -898,12 +898,12 @@ fields.outgoing[0x084] = L{
 
 -- NPC Sell confirm
 -- Sent when confirming a sell of an item to an NPC
-fields.outgoing[0x085] = L{
+fields.outgoing[0x085] = {
     {ctype='unsigned int',      label='_unknown1',          const=1},           -- 04   Always 1? Possibly a type
 }
 
 -- Synth
-fields.outgoing[0x096] = L{
+fields.outgoing[0x096] = {
     {ctype='unsigned char',     label='_unknown1'},                             -- 04   Crystal ID? Earth = 0x02, Wind-break = 0x19?, Wind no-break = 0x2D?
     {ctype='unsigned char',     label='_unknown2'},                             -- 05
     {ctype='unsigned short',    label='Crystal',            fn=item},           -- 06
@@ -915,26 +915,26 @@ fields.outgoing[0x096] = L{
 }
 
 -- /nominate or /propose
-fields.outgoing[0x0A0] = L{
+fields.outgoing[0x0A0] = {
     {ctype='unsigned char',     label='Packet Type'},                           -- 04  Not typical mapping. 0=Open poll (say), 1 = Open poll (party), 3 = conclude poll
     -- Just padding if the poll is being concluded.
     {ctype='char*',             label='Proposal'},                              -- 05  Proposal exactly as written. Space delimited with quotes and all. Null terminated.
 }
 
 -- /vote
-fields.outgoing[0x0A1] = L{
+fields.outgoing[0x0A1] = {
     {ctype='unsigned char',     label='Option'},                                -- 04  Voting option
     {ctype='char*',             label='Character Name'},                        -- 05  Character name. Null terminated.
 }
 
 -- /random
-fields.outgoing[0x0A2] = L{
+fields.outgoing[0x0A2] = {
     {ctype='int',               label='_unknown1'},                             -- 04  No clear purpose
 }
 
 -- Guild Buy Item
 -- Sent when buying an item from a guild NPC
-fields.outgoing[0x0AA] = L{
+fields.outgoing[0x0AA] = {
     {ctype='unsigned short',    label='Item',               fn=item},           -- 04
     {ctype='unsigned char',     label='_unknown1',          const=0x00},        -- 06
     {ctype='unsigned char',     label='Count'},                                 -- 07   Number you are buying
@@ -942,12 +942,12 @@ fields.outgoing[0x0AA] = L{
 
 -- Get Guild Inv List
 -- It's unclear how the server figures out which guild you're asking about, but this triggers 0x83 Incoming.
-fields.outgoing[0x0AB] = L{
+fields.outgoing[0x0AB] = {
 }
 
 -- Guild Sell Item
 -- Sent when selling an item to a guild NPC
-fields.outgoing[0x0AC] = L{
+fields.outgoing[0x0AC] = {
     {ctype='unsigned short',    label='Item',               fn=item},           -- 04
     {ctype='unsigned char',     label='_unknown1'},                             -- 06
     {ctype='unsigned char',     label='Count'},                                 -- 07   Number you are selling
@@ -955,25 +955,25 @@ fields.outgoing[0x0AC] = L{
 
 -- Get Guild Sale List
 -- It's unclear how the server figures out which guild you're asking about, but this triggers 0x85 Incoming.
-fields.outgoing[0x0AD] = L{
+fields.outgoing[0x0AD] = {
 }
 
 -- Speech
-fields.outgoing[0x0B5] = L{
+fields.outgoing[0x0B5] = {
     {ctype='unsigned char',     label='Mode',               fn=chat},           -- 04
     {ctype='unsigned char',     label='GM',                 fn=bool},           -- 05
     {ctype='char*',             label='Message'},                               -- 06
 }
 
 -- Tell
-fields.outgoing[0x0B6] = L{
+fields.outgoing[0x0B6] = {
     {ctype='unsigned short',    label='_unknown1',          const=0x0003},      -- 04   03 00 for a normal tell -- Varying this did nothing.
     {ctype='char[15]',          label='Target Name'},                           -- 06
     {ctype='char*',             label='Message'},                               -- 15
 }
 
 -- Merit Point Increase
-fields.outgoing[0x0BE] = L{
+fields.outgoing[0x0BE] = {
     {ctype='unsigned char',     label='_unknown1',          const=0x03},        -- 04   No idea what it is, but it's always 0x03 for me
     {ctype='unsigned char',     label='Flag'},                                  -- 05   1 when you're increasing a merit point. 0 when you're decreasing it.
     {ctype='unsigned short',    label='Merit Point'},                           -- 06   No known mapping, but unique to each merit point. Could be an int.
@@ -981,7 +981,7 @@ fields.outgoing[0x0BE] = L{
 }
 
 -- Job Point Increase
-fields.outgoing[0x0BF] = L{
+fields.outgoing[0x0BF] = {
     {ctype='bit[5]',            label='Type'},                                  -- 04
     {ctype='bit[11]',           label='Job',                fn=job},            -- 04
     {ctype='unsigned short',    label='_junk1',             const=0x0000},      -- 06   No values seen so far
@@ -989,18 +989,18 @@ fields.outgoing[0x0BF] = L{
 
 -- Job Point Menu
 -- This packet has no content bytes
-fields.outgoing[0x0C0] = L{
+fields.outgoing[0x0C0] = {
 }
 
 -- /makelinkshell
-fields.outgoing[0x0C3] = L{
+fields.outgoing[0x0C3] = {
     {ctype='unsigned char',     label='_unknown1'},                             -- 04
     {ctype='unsigned char',     label='Linkshell Number'},                      -- 05
     {ctype='data[2]',           label='_junk1'}                                 -- 05
 }
 
 -- Equip Linkshell
-fields.outgoing[0x0C4] = L{
+fields.outgoing[0x0C4] = {
     {ctype='unsigned short',    label='_unknown1'},                             -- 04  0x00 0x0F for me
     {ctype='unsigned char',     label='Inventory Slot ID'},                     -- 06  Inventory Slot that holds the linkshell
     {ctype='unsigned char',     label='Linkshell Number'},                      -- 07  Inventory Slot that holds the linkshell
@@ -1008,24 +1008,24 @@ fields.outgoing[0x0C4] = L{
 }
 
 -- Open Mog
-fields.outgoing[0x0CB] = L{
+fields.outgoing[0x0CB] = {
     {ctype='unsigned char',     label='type'},                                  -- 04  1 = open mog, 2 = close mog
     {ctype='data[3]',           label='_junk1'}                                 -- 05
 }
 
 -- Party Marker Request
-fields.outgoing[0x0D2] = L{
+fields.outgoing[0x0D2] = {
     {ctype='unsigned short',    label='Zone',               fn=zone},           -- 04
     {ctype='unsigned short',    label='_junk1'}                                 -- 06
 }
 
 -- Open Help Submenu
-fields.outgoing[0x0D4] = L{
+fields.outgoing[0x0D4] = {
     {ctype='unsigned int',      label='Number of Opens'},                       -- 04  Number of times you've opened the submenu.
 }
 
 -- Check
-fields.outgoing[0x0DD] = L{
+fields.outgoing[0x0DD] = {
     {ctype='unsigned int',      label='Target',             fn=id},             -- 04
     {ctype='unsigned short',    label='Target Index',       fn=index},          -- 08
     {ctype='unsigned short',    label='_unknown1'},                             -- 0A
@@ -1034,7 +1034,7 @@ fields.outgoing[0x0DD] = L{
 }
 
 -- Search Comment
-fields.outgoing[0x0E0] = L{
+fields.outgoing[0x0E0] = {
     {ctype='char[40]',          label='Line 1'},                                -- 04  Spaces (0x20) fill out any empty characters.
     {ctype='char[40]',          label='Line 2'},                                -- 2C  Spaces (0x20) fill out any empty characters.
     {ctype='char[40]',          label='Line 3'},                                -- 54  Spaces (0x20) fill out any empty characters.
@@ -1043,19 +1043,19 @@ fields.outgoing[0x0E0] = L{
 }
 
 -- Get LS Message
-fields.outgoing[0x0E1] = L{
+fields.outgoing[0x0E1] = {
     {ctype='data[136]',         label='_unknown1',          const=0x0},         -- 04
 }
 
 -- Set LS Message
-fields.outgoing[0x0E2] = L{
+fields.outgoing[0x0E2] = {
     {ctype='unsigned int',      label='_unknown1',          const=0x00000040},  -- 04
     {ctype='unsigned int',      label='_unknown2'},                             -- 08   Usually 0, but sometimes contains some junk
     {ctype='char[128]',         label='Message'}                                -- 0C
 }
 
 -- Logout
-fields.outgoing[0x0E7] = L{
+fields.outgoing[0x0E7] = {
     {ctype='unsigned char',      label='_unknown1'},                            -- 04   Observed to be 00
     {ctype='unsigned char',      label='_unknown2'},                            -- 05   Observed to be 00
     {ctype='unsigned char',      label='Logout Type',       fn=e+{'logout'}},   -- 06   /logout = 01, /pol == 02 (removed), /shutdown = 03
@@ -1063,7 +1063,7 @@ fields.outgoing[0x0E7] = L{
 }
 
 -- Toggle Heal
-fields.outgoing[0x0E8] = L{
+fields.outgoing[0x0E8] = {
     {ctype='unsigned char',     label='Movement'},                              -- 04   02 if caused by movement
     {ctype='unsigned char',     label='_unknown2'},                             -- 05   00 observed
     {ctype='unsigned char',     label='_unknown3'},                             -- 06   00 observed
@@ -1071,7 +1071,7 @@ fields.outgoing[0x0E8] = L{
 }
 
 -- Sit
-fields.outgoing[0x0EA] = L{
+fields.outgoing[0x0EA] = {
     {ctype='unsigned char',     label='Movement'},                              -- 04
     {ctype='unsigned char',     label='_unknown1'},                             -- 05
     {ctype='unsigned char',     label='_unknown2'},                             -- 06
@@ -1079,46 +1079,46 @@ fields.outgoing[0x0EA] = L{
 }
 
 -- Cancel
-fields.outgoing[0x0F1] = L{
+fields.outgoing[0x0F1] = {
     {ctype='unsigned short',    label='Buff'},                                  -- 04
     {ctype='unsigned char',     label='_unknown2'},                             -- 06
     {ctype='unsigned char',     label='_unknown3'},                             -- 07
 }
 
 -- Declare Subregion
-fields.outgoing[0x0F2] = L{
+fields.outgoing[0x0F2] = {
     {ctype='unsigned char',     label='_unknown1',          const=0x01},        -- 04
     {ctype='unsigned char',     label='_unknown2',          const=0x00},        -- 05
     {ctype='unsigned short',    label='Subregion Index'},                       -- 06
 }
 
 -- Unknown packet 0xF2
---[[fields.outgoing[0x0F2] = L{
+--[[fields.outgoing[0x0F2] = {
     {ctype='unsigned char',     label='type'},                                  -- 04  Was always 01 for me
     {ctype='unsigned char',     label='_unknown1'},                             -- 05  Was always 00 for me
     {ctype='unsigned short',    label='Index',                  fn=index},      -- 07  Has always been the index of a synergy enthusiast or furnace for me
 }]]
 
 -- Widescan
-fields.outgoing[0x0F4] = L{
+fields.outgoing[0x0F4] = {
     {ctype='unsigned char',     label='Flags'},                                 -- 04   1 when requesting widescan information. No other values observed.
     {ctype='unsigned char',     label='_unknown1'},                             -- 05
     {ctype='unsigned short',    label='_unknown2'},                             -- 06
 }
 
 -- Widescan Track
-fields.outgoing[0x0F5] = L{
+fields.outgoing[0x0F5] = {
     {ctype='unsigned short',    label='Index',                  fn=index},      -- 04 Setting an index of 0 stops tracking
     {ctype='unsigned short',    label='_junk1'},                                -- 06
 }
 
 -- Widescan Cancel
-fields.outgoing[0x0F6] = L{
+fields.outgoing[0x0F6] = {
     {ctype='unsigned int',      label='_junk1'},                                -- 04 Always observed as 00 00 00 00
 }
 
 -- Place/Move Furniture
-fields.outgoing[0x0FA] = L{
+fields.outgoing[0x0FA] = {
     {ctype='unsigned short',    label='Item',                   fn=item},       -- 04  00 00 just gives the general update
     {ctype='unsigned char',     label='Safe Index',             fn=inv+{1}},    -- 06
     {ctype='unsigned char',     label='X'},                                     -- 07  0 to 0x12
@@ -1128,14 +1128,14 @@ fields.outgoing[0x0FA] = L{
 }
 
 -- Remove Furniture
-fields.outgoing[0x0FB] = L{
+fields.outgoing[0x0FB] = {
     {ctype='unsigned short',    label='Item',                   fn=item},       -- 04
     {ctype='unsigned char',     label='Safe Index',             fn=inv+{1}},    -- 06
     {ctype='unsigned char',     label='_junk1'},                                -- 07
 }
 
 -- Plant Flowerpot
-fields.outgoing[0x0FC] = L{
+fields.outgoing[0x0FC] = {
     {ctype='unsigned short',    label='Flowerpot Item',         fn=item},       -- 04
     {ctype='unsigned short',    label='Seed Item',              fn=item},       -- 06
     {ctype='unsigned char',     label='Flowerpot Safe Index',   fn=inv+{1}},    -- 08
@@ -1144,21 +1144,21 @@ fields.outgoing[0x0FC] = L{
 }
 
 -- Examine Flowerpot
-fields.outgoing[0x0FD] = L{
+fields.outgoing[0x0FD] = {
     {ctype='unsigned short',    label='Flowerpot Item ID'},                     -- 04
     {ctype='unsigned char',     label='Flowerpot Safe Slot'},                   -- 06
     {ctype='unsigned char',     label='_junk1'},                                -- 07
 }
 
 -- Uproot Flowerpot
-fields.outgoing[0x0FE] = L{
+fields.outgoing[0x0FE] = {
     {ctype='unsigned short',    label='Flowerpot Item',         fn=item},       -- 04
     {ctype='unsigned char',     label='Flowerpot Safe Index',   fn=inv+{1}},    -- 06
     {ctype='unsigned char',     label='_unknown1'},                             -- 07  Value of 1 observed.
 }
 
 -- Job Change
-fields.outgoing[0x100] = L{
+fields.outgoing[0x100] = {
     {ctype='unsigned char',     label='Main Job'},                              -- 04
     {ctype='unsigned char',     label='Sub Job'},                               -- 05
     {ctype='unsigned char',     label='_unknown1'},                             -- 06
@@ -1168,7 +1168,7 @@ fields.outgoing[0x100] = L{
 -- Untraditional Equip
 -- Currently only commented for changing instincts in Monstrosity. Refer to the doku wiki for information on Autos/BLUs.
 -- https://gist.github.com/nitrous24/baf9980df69b3dc7d3cf
-fields.outgoing[0x102] = L{
+fields.outgoing[0x102] = {
     {ctype='unsigned short',    label='_unknown1'},                             -- 04  -- 00 00 for Monsters
     {ctype='unsigned short',    label='_unknown1'},                             -- 06  -- Varies by Monster family for the species change packet. Monsters that share the same tnl seem to have the same value. 00 00 for instinct changing.
     {ctype='unsigned char',     label='Main Job',           fn=job},            -- 08  -- 00x17 for Monsters
@@ -1184,14 +1184,14 @@ fields.outgoing[0x102] = L{
 
 -- Open Bazaar
 -- Sent when you open someone's bazaar from the /check window
-fields.outgoing[0x105] = L{
+fields.outgoing[0x105] = {
     {ctype='unsigned int',      label='Target',             fn=id},             -- 04
     {ctype='unsigned short',    label='Target Index',       fn=index},          -- 08
 }
 
 -- Bid Bazaar
 -- Sent when you bid on an item in someone's bazaar
-fields.outgoing[0x106] = L{
+fields.outgoing[0x106] = {
     {ctype='unsigned char',     label='Inventory Index'},                       -- 04   The seller's inventory index of the wanted item
     {ctype='data[3]',           label='_junk1'},                                -- 05
     {ctype='unsigned int',      label='Count'},                                 -- 08
@@ -1199,12 +1199,12 @@ fields.outgoing[0x106] = L{
 
 -- Close own Bazaar
 -- Sent when you close your bazaar window
-fields.outgoing[0x109] = L{
+fields.outgoing[0x109] = {
 }
 
 -- Bazaar price set
 -- Sent when you set the price of an item in your bazaar
-fields.outgoing[0x10A] = L{
+fields.outgoing[0x10A] = {
     {ctype='unsigned char',     label='Inventory Index',    fn=inv+{0}},        -- 04
     {ctype='data[3]',           label='_junk1'},                                -- 05
     {ctype='unsigned int',      label='Price',              fn=gil},            -- 08
@@ -1212,27 +1212,27 @@ fields.outgoing[0x10A] = L{
 
 -- Open own Bazaar
 -- Sent when you attempt to open your bazaar to set prices
-fields.outgoing[0x10B] = L{
+fields.outgoing[0x10B] = {
     {ctype='unsigned int',      label='_unknown1',          const=0x00000000},  -- 04   00 00 00 00 for me
 }
 
 -- Start RoE Quest
-fields.outgoing[0x10C] = L{
+fields.outgoing[0x10C] = {
     {ctype='unsigned short',    label='RoE Quest'},                             -- 04   This field is likely actually 12 bits
 }
 
 -- Cancel RoE Quest
-fields.outgoing[0x10D] = L{
+fields.outgoing[0x10D] = {
     {ctype='unsigned short',    label='RoE Quest'},                             -- 04   This field is likely actually 12 bits
 }
 
 -- Accept RoE Quest reward that was denied due to a full inventory
-fields.outgoing[0x10E] = L{
+fields.outgoing[0x10E] = {
     {ctype='unsigned short',    label='RoE Quest'},                             -- 04   This field is likely actually 12 bits
 }
 
 -- Currency Menu
-fields.outgoing[0x10F] = L{
+fields.outgoing[0x10F] = {
 }
 
 enums['fishing'] = {
@@ -1242,7 +1242,7 @@ enums['fishing'] = {
 }
 
 -- Fishing Action
-fields.outgoing[0x110] = L{
+fields.outgoing[0x110] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned int',      label='Fish HP'},                               -- 08   Always 200 when releasing, zero when casting and putting away rod
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 0C
@@ -1252,37 +1252,37 @@ fields.outgoing[0x110] = L{
 }
 
 -- Lockstyle
-fields.outgoing[0x111] = L{
+fields.outgoing[0x111] = {
     {ctype='bool',              label='Lock'},                                  -- 04   0 = unlock, 1 = lock
     {ctype='data[3]',           label='_junk1'},                                -- 05
 }
 
 -- ROE quest log request
-fields.outgoing[0x112] = L{
+fields.outgoing[0x112] = {
     {ctype='int',               label='_unknown1'},                             -- 04
 }
 
 -- Homepoint Map Trigger :: 4 bytes, sent when entering a specific zone's homepoint list to cause maps to appear.
-fields.outgoing[0x114] = L{
+fields.outgoing[0x114] = {
 }
 
 -- Currency 2 Menu
-fields.outgoing[0x115] = L{
+fields.outgoing[0x115] = {
 }
 
 -- Open Unity Menu :: Two of these are sent whenever I open my unity menu. The first one has a bool of 0 and the second of 1.
-fields.outgoing[0x116] = L{
+fields.outgoing[0x116] = {
     {ctype='bool',              label='_unknown1'},                             -- 04
     {ctype='char[3]',           label='_unknown2'},                             -- 05
 }
 
 -- Unity Ranking Results  :: Sent when I open my Unity Ranking Results menu. Triggers a Sparks Update packet and may trigger ranking packets that I could not record.
-fields.outgoing[0x117] = L{
+fields.outgoing[0x117] = {
     {ctype='int',               label='_unknown2'},                             -- 04
 }
 
 -- Open Chat status
-fields.outgoing[0x118] = L{
+fields.outgoing[0x118] = {
     {ctype='bool',              label='Chat Status'},                           -- 04   0 for Inactive and 1 for Active
     {ctype='char[3]',           label='_unknown2'},                             -- 05
 }
@@ -1305,13 +1305,13 @@ enums['mh door menus'] = {      -- only known use is Mog House exit menu type
 }
 
 -- Visited Zones
-fields.incoming[0x008] = L{
+fields.incoming[0x008] = {
 	{ctype='bit[384]',			label='Zones'},				-- bitfield of previously visited zones
 }
 
 -- Standard Message
 -- Really ancient message packet -- used for log messages like "You throw away X itemNameHere" (Message 180)
-fields.incoming[0x009] = L{
+fields.incoming[0x009] = {
     {ctype='unsigned int',      label='ID'},                                    -- 04
     {ctype='unsigned short',    label='Index'},                                 -- 08
     {ctype='unsigned short',    label='Message'},                               -- 0A
@@ -1322,7 +1322,7 @@ fields.incoming[0x009] = L{
 }
 
 -- Zone update
-fields.incoming[0x00A] = L{
+fields.incoming[0x00A] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 08
     {ctype='unsigned char',     label='_padding'},                              -- 0A
@@ -1402,7 +1402,7 @@ fields.incoming[0x00A] = L{
 }
 
 -- Zone Response
-fields.incoming[0x00B] = L{
+fields.incoming[0x00B] = {
     {ctype='unsigned int',      label='Type',               fn=e+{'zone'}},     -- 04
     {ctype='unsigned int',      label='IP',                 fn=ip},             -- 08
     {ctype='unsigned short',    label='Port'},                                  -- 0C
@@ -1416,7 +1416,7 @@ fields.incoming[0x00B] = L{
 }
 
 -- PC Update
-fields.incoming[0x00D] = L{
+fields.incoming[0x00D] = {
     -- The flags in this byte are complicated and may not strictly be flags.
     -- Byte 0x20: -- Mentor is somewhere in this byte
     -- 01 = None
@@ -1536,7 +1536,7 @@ fields.incoming[0x00D] = L{
 -- Status flags (from antiquity):
 -- 0b00100000 = CFH Bit
 -- 0b10000101 = "Normal_Status?"
-fields.incoming[0x00E] = L{
+fields.incoming[0x00E] = {
     {ctype='unsigned int',      label='NPC',                fn=id},             -- 04
     {ctype='unsigned short',    label='Index',              fn=index},          -- 08
     {ctype='unsigned char',     label='Mask',               fn=bin+{1}},        -- 0A   Bits that control which parts of the packet are actual updates (rest is zeroed). Model is always sent
@@ -1614,7 +1614,7 @@ types.job_master_level= L{
 }
 
 -- Job Info
-fields.incoming[0x01B] = L{
+fields.incoming[0x01B] = {
     {ctype='unsigned int',      label='_unknown1'},                             -- 04   Observed value of 05
     {ctype='unsigned char',     label='Main Job',         fn=job},              -- 08
     {ctype='unsigned char',     label='Flag or Main Job Level?'},               -- 09
@@ -1656,7 +1656,7 @@ fields.incoming[0x01B] = L{
 -- may not be max size/used size chars as I initially assumed. Adding them as shorts
 -- for now.
 -- There appears to be space for another 8 bags.
-fields.incoming[0x01C] = L{
+fields.incoming[0x01C] = {
     {ctype='unsigned char',     label='Inventory Size'},                        -- 04
     {ctype='unsigned char',     label='Safe Size'},                             -- 05
     {ctype='unsigned char',     label='Storage Size'},                          -- 06
@@ -1701,7 +1701,7 @@ types.bagbits= L{
     {ctype='boolbit', label='Finished'}
 }
 -- Finish Inventory
-fields.incoming[0x01D] = L{
+fields.incoming[0x01D] = {
     {ctype='unsigned char',     label='Flag'},                                  -- 04   0 for bag finished updates, 1 for finished loading all bags
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 05   18 (0x12) when Flag is 1, and 18 is not a valid bag id (currently last bag + 1)
     {ctype='data[2]',           label='_junk1'},                                -- 06
@@ -1710,7 +1710,7 @@ fields.incoming[0x01D] = L{
 }
 
 -- Modify Inventory
-fields.incoming[0x01E] = L{
+fields.incoming[0x01E] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 08
     {ctype='unsigned char',     label='Index',              fn=inv+{0}},        -- 09
@@ -1719,7 +1719,7 @@ fields.incoming[0x01E] = L{
 }
 
 -- Item Assign
-fields.incoming[0x01F] = L{
+fields.incoming[0x01F] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned short',    label='Item',               fn=item},           -- 08
     {ctype='unsigned char',     label='Bag',                fn=bag},            -- 0A
@@ -1728,7 +1728,7 @@ fields.incoming[0x01F] = L{
 }
 
 -- Item Updates
-fields.incoming[0x020] = L{
+fields.incoming[0x020] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned int',      label='Bazaar',             fn=gil},            -- 08
     {ctype='unsigned short',    label='Item',               fn=item},           -- 0C
@@ -1740,7 +1740,7 @@ fields.incoming[0x020] = L{
 }
 
 -- Trade request received
-fields.incoming[0x021] = L{
+fields.incoming[0x021] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned short',    label='Index',              fn=index},          -- 08
     {ctype='unsigned short',    label='_junk1'},                                -- 0A
@@ -1753,7 +1753,7 @@ enums['trade'] = {
     [2] = 'Trade accepted by other party',
     [9] = 'Trade successful',
 }
-fields.incoming[0x022] = L{
+fields.incoming[0x022] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned int',      label='Type',               fn=e+{'trade'}},    -- 08
     {ctype='unsigned short',    label='Index',              fn=index},          -- 0C
@@ -1761,7 +1761,7 @@ fields.incoming[0x022] = L{
 }
 
 -- Trade item, other party
-fields.incoming[0x023] = L{
+fields.incoming[0x023] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned short',    label='Trade Count'},                           -- 08   Seems to increment every time packet 0x023 comes in, i.e. every trade action performed by the other party
     {ctype='unsigned short',    label='Item',               fn=item},           -- 0A   If the item is removed, gil is used with a count of zero
@@ -1772,7 +1772,7 @@ fields.incoming[0x023] = L{
 }
 
 -- Trade item, self
-fields.incoming[0x025] = L{
+fields.incoming[0x025] = {
     {ctype='unsigned int',      label='Count'},                                 -- 04
     {ctype='unsigned short',    label='Item',               fn=item},           -- 08   If the item is removed, gil is used with a count of zero
     {ctype='unsigned char',     label='Slot'},                                  -- 0A   Gil itself is in slot 0, whereas the other slots start at 1 and count up horizontally
@@ -1781,14 +1781,14 @@ fields.incoming[0x025] = L{
 
 -- Count to 80
 -- Sent after Item Update chunks for active inventory (sometimes) when zoning.
-fields.incoming[0x026] = L{
+fields.incoming[0x026] = {
     {ctype='data[1]',           label='_unknown1',          const=0x00},        -- 04
     {ctype='unsigned char',     label='Slot'},                                  -- 05   Corresponds to the slot IDs of the previous incoming packet's Item Update chunks for active Inventory.
     {ctype='data[22]',          label='_unknown2',          const=0},           -- 06
 }
 
 -- String Message
-fields.incoming[0x027] = L{
+fields.incoming[0x027] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04   0x0112413A in Omen, 0x010B7083 in Legion, Layer Reserve ID for Ambuscade queue, 0x01046062 for Chocobo circuit
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 08   0x013A in Omen, 0x0083 in Legion , Layer Reserve Index for Ambuscade queue, 0x0062 for Chocobo circuit
     {ctype='unsigned short',    label='Message ID',         fn=sub+{0x8000}},            -- 0A   -0x8000
@@ -1843,7 +1843,7 @@ do
 
     local action_count_offset = 32;
     local add_target = function(data, pos)
-        local target = L{}
+        local target = {}
         target:extend(types.target_base:copy())
 
         pos = pos + action_count_offset
@@ -1950,7 +1950,7 @@ func.incoming[0x028].spike_effect_body = L{
 }
 
 -- Action Message
-fields.incoming[0x029] = L{
+fields.incoming[0x029] = {
     {ctype='unsigned int',      label='Actor',              fn=id},             -- 04
     {ctype='unsigned int',      label='Target',             fn=id},             -- 08
     {ctype='unsigned int',      label='Param 1'},                               -- 0C
@@ -2015,7 +2015,7 @@ fields.incoming[0x029] = L{
 ]]
 
 -- Resting Message
-fields.incoming[0x02A] = L{
+fields.incoming[0x02A] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned int',      label='Param 1'},                               -- 08
     {ctype='unsigned int',      label='Param 2'},                               -- 0C
@@ -2028,7 +2028,7 @@ fields.incoming[0x02A] = L{
 
 -- Kill Message
 -- Updates EXP gained, RoE messages, Limit Points, and Capacity Points
-fields.incoming[0x02D] = L{
+fields.incoming[0x02D] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned int',      label='Target',             fn=id},             -- 08   Player ID in the case of RoE log updates
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 0C
@@ -2040,10 +2040,10 @@ fields.incoming[0x02D] = L{
 }
 
 -- Mog House Menu
-fields.incoming[0x02E] = L{}                                                    -- Seems to contain no fields. Just needs to be sent to client to open.
+fields.incoming[0x02E] = {}                                                    -- Seems to contain no fields. Just needs to be sent to client to open.
 
 -- Digging Animation
-fields.incoming[0x02F] = L{
+fields.incoming[0x02F] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 08
     {ctype='unsigned char',     label='Animation'},                             -- 0A   Changing it to anything other than 1 eliminates the animation
@@ -2051,7 +2051,7 @@ fields.incoming[0x02F] = L{
 }
 
 -- Synth Animation
-fields.incoming[0x030] = L{
+fields.incoming[0x030] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 08
     {ctype='unsigned short',    label='Effect'},                                -- 0A  -- 10 00 is water, 11 00 is wind, 12 00 is fire, 13 00 is earth, 14 00 is lightning, 15 00 is ice, 16 00 is light, 17 00 is dark
@@ -2089,12 +2089,12 @@ fields.incoming[0x030] = L{
    field15-22: qty for each material above.
    field23-24: Unknown
  ]]
-fields.incoming[0x031] = L{
+fields.incoming[0x031] = {
     {ctype='unsigned short[24]',    label='Field'},                             -- 04
 }
 
 -- NPC Interaction Type 1
-fields.incoming[0x032] = L{
+fields.incoming[0x032] = {
     {ctype='unsigned int',      label='NPC',                fn=id},             -- 04
     {ctype='unsigned short',    label='NPC Index',          fn=index},          -- 08
     {ctype='unsigned short',    label='Zone',               fn=zone},           -- 0A
@@ -2105,7 +2105,7 @@ fields.incoming[0x032] = L{
 }
 
 -- String NPC Interaction
-fields.incoming[0x033] = L{
+fields.incoming[0x033] = {
     {ctype='unsigned int',      label='NPC',                fn=id},             -- 04
     {ctype='unsigned short',    label='NPC Index',          fn=index},          -- 08
     {ctype='unsigned short',    label='Zone',               fn=zone},           -- 0A
@@ -2119,7 +2119,7 @@ fields.incoming[0x033] = L{
 }
 
 -- NPC Interaction Type 2
-fields.incoming[0x034] = L{
+fields.incoming[0x034] = {
     {ctype='unsigned int',      label='NPC',                fn=id},             -- 04
     {ctype='data[32]',          label='Menu Parameters'},                       -- 08
     {ctype='unsigned short',    label='NPC Index',          fn=index},          -- 28
@@ -2133,7 +2133,7 @@ fields.incoming[0x034] = L{
 --- When messages are fishing related, the player is the Actor.
 --- For some areas, the most significant bit of the message ID is set sometimes.
 -- NPC Chat
-fields.incoming[0x036] = L{
+fields.incoming[0x036] = {
     {ctype='unsigned int',      label='Actor',                fn=id},             -- 04
     {ctype='unsigned short',    label='Actor Index',          fn=index},          -- 08
     {ctype='bit[15]',           label='Message ID'},                              -- 0A
@@ -2253,7 +2253,7 @@ enums.indi = {
     -- 0x0800 -- New Adventurer icon
     -- 0x1000 -- Mentor icon
 ]]
-fields.incoming[0x037] = L{
+fields.incoming[0x037] = {
     {ctype='unsigned char[32]', label='Buff',               fn=buff},           -- 04
     {ctype='unsigned int',      label='Player',             fn=id},             -- 24
     {ctype='unsigned short',    label='_flags1'},                               -- 28   Called "Flags" on the old dev wiki. Second byte might not be part of the flags, actually.
@@ -2303,7 +2303,7 @@ fields.incoming[0x037] = L{
 -- Entity Animation
 -- Most frequently used for spawning ("deru") and despawning ("kesu")
 -- Another example: "sp00" for Selh'teus making his spear of light appear
-fields.incoming[0x038] = L{
+fields.incoming[0x038] = {
     {ctype='unsigned int',      label='Mob',                fn=id},             -- 04
     {ctype='unsigned int',      label='_dupeMob',           fn=id},             -- 08
     {ctype='char[4]',           label='Type',               fn=e+{0x038}},      -- 0C   Four character animation name
@@ -2315,7 +2315,7 @@ fields.incoming[0x038] = L{
 -- Animations without entities will have zeroes for ID and Index
 -- Example without IDs: Runic Gate/Runic Portal
 -- Example with IDs: Diabolos floor tiles
-fields.incoming[0x039] = L{
+fields.incoming[0x039] = {
     {ctype='unsigned int',      label='ID',                fn=id},             -- 04
     {ctype='unsigned int',      label='_dupeID',           fn=id},             -- 08
     {ctype='char[4]',           label='Type',              fn=e+{0x038}},      -- 0C   Four character animation name
@@ -2325,7 +2325,7 @@ fields.incoming[0x039] = L{
 
 -- Independent Animation
 -- This is sometimes sent along with an Action Message packet, to provide an animation for an action message.
-fields.incoming[0x03A] = L{
+fields.incoming[0x03A] = {
     {ctype='unsigned int',      label='Actor ID',          fn=id},             -- 04
     {ctype='unsigned int',      label='Target ID',         fn=id},             -- 08
     {ctype='unsigned short',    label='Actor Index',       fn=index},          -- 0C
@@ -2344,7 +2344,7 @@ types.shop_item = L{
 }
 
 -- Shop
-fields.incoming[0x03C] = L{
+fields.incoming[0x03C] = {
     {ctype='unsigned short',    label='Starting Index'},                        -- 04
     {ctype='unsigned short',    label='_padding1'},                             -- 06
     {ref=types.shop_item,       label='Item',               count='*'},         -- 08 -   *
@@ -2352,7 +2352,7 @@ fields.incoming[0x03C] = L{
 
 -- Price/sale response
 -- Sent in response to an outgoing price request for an NPC vendor (0x085), and in response to player finalizing a sale.
-fields.incoming[0x03D] = L{
+fields.incoming[0x03D] = {
     {ctype='unsigned int',      label='Price',              fn=gil},            -- 04
     {ctype='unsigned char',     label='Inventory Index',    fn=inv+{0}},        -- 08
     {ctype='unsigned char',     label='Type'},                                  -- 09 0 = on price check, 1 = when sale is finalized
@@ -2361,7 +2361,7 @@ fields.incoming[0x03D] = L{
 }
 
 -- Open Buy/Sell
-fields.incoming[0x03E] = L{
+fields.incoming[0x03E] = {
     {ctype='unsigned char',     label='type'},                                  -- 04  Only 0x04 observed so far
     {ctype='data[3]',           label='_junk1'},                                -- 05
 }
@@ -2372,21 +2372,21 @@ types.blacklist_entry = L{
 }
 
 -- Shop Buy Response
-fields.incoming[0x03F] = L{
+fields.incoming[0x03F] = {
     {ctype='unsigned short',    label='Shop Slot'},                             -- 04
     {ctype='unsigned short',    label='_unknown1'},                             -- 06   First byte always seems to be 1, second byte varies between 0 and 1? Unclear correlation to anything.
     {ctype='unsigned int',      label='Count'},                                 -- 08
 }
 
 -- Blacklist
-fields.incoming[0x041] = L{
+fields.incoming[0x041] = {
     {ref=types.blacklist_entry, count=12},                                      -- 08
     {ctype='unsigned char',     label='_unknown3',          const=3},           -- F4   Always 3
     {ctype='unsigned char',     label='Size'},                                  -- F5   Blacklist entries
 }
 
 -- Blacklist (add/delete)
-fields.incoming[0x042] = L{
+fields.incoming[0x042] = {
     {ctype='int',               label='_unknown1'},                             -- 04  Looks like a player ID, but does not match the sender or the receiver.
     {ctype='char[16]',          label='Name'},                                  -- 08  Character name
     {ctype='bool',              label='Add/Remove'},                            -- 18  0 = add, 1 = remove
@@ -2401,23 +2401,23 @@ fields.incoming[0x042] = L{
 -- subjob and has the Subjob flag flipped.
 func.incoming[0x044] = {}
 fields.incoming[0x044] = function(data, type)
-    return func.incoming[0x044].base + (func.incoming[0x044][type or data:byte(5)] or L{})
+    return merge(func.incoming[0x044].base, func.incoming[0x044][type or data:byte(5)] or {})
 end
 
 -- Base, shared by all jobs
-func.incoming[0x044].base = L{
+func.incoming[0x044].base = {
     {ctype='unsigned char',     label='Job',                fn=job},            -- 04
     {ctype='bool',              label='Subjob'},                                -- 05
     {ctype='unsigned short',    label='_unknown1'},                             -- 06
 }
 
 -- COR
-func.incoming[0x044][0x11] = L{
+func.incoming[0x044][0x11] = {
     {ctype='data[4]',           label='Available Rolls'},                       -- 08 bitfield of available Phantom Rolls
 }
 
 -- PUP
-func.incoming[0x044][0x12] = L{
+func.incoming[0x044][0x12] = {
     {ctype='unsigned char',     label='Automaton Head'},                        -- 08   Harlequinn 1, Valoredge 2, Sharpshot 3, Stormwaker 4, Soulsoother 5, Spiritreaver 6
     {ctype='unsigned char',     label='Automaton Frame'},                       -- 09   Harlequinn 20, Valoredge 21, Sharpshot 22, Stormwaker 23
     {ctype='unsigned char',     label='Slot 1'},                                -- 0A   Attachment assignments are based off their position in the equipment list.
@@ -2480,7 +2480,7 @@ func.incoming[0x044][0x12] = L{
 -- For BLM, 0x29 to 0x43 appear to represent the black magic that you know
 
 -- MON
-func.incoming[0x044][0x17] = L{
+func.incoming[0x044][0x17] = {
     {ctype='unsigned short',    label='Species'},                               -- 08
     {ctype='unsigned short',    label='_unknown2'},                             -- 0A
     {ctype='unsigned short[12]',label='Instinct'},                              -- 0C   Instinct assignments are based off their position in the equipment list.
@@ -2490,7 +2490,7 @@ func.incoming[0x044][0x17] = L{
 }
 
 -- Translate Response
-fields.incoming[0x047] = L{
+fields.incoming[0x047] = {
     {ctype='unsigned short',    label='Autotranslate Code'},                    -- 04   In a 6 byte autotranslate code, these are the 5th and 4 bytes respectively.
     {ctype='unsigned char',     label='Starting Language'},                     -- 06   0 == JP, 1 == EN
     {ctype='unsigned char',     label='Ending Language'},                       -- 07   0 == JP, 1 == EN
@@ -2551,7 +2551,7 @@ enums.delivery = {
 }
 
 -- This is always sent for every packet of this ID
-func.incoming[0x04B].base = L{
+func.incoming[0x04B].base = {
     {ctype='unsigned char',     label='Type',               fn=e+{'delivery'}}, -- 04
     {ctype='unsigned char',     label='_unknown1'},                             -- 05   FF if Type is 05, otherwise 01
     {ctype='signed char',       label='Delivery Slot'},                         -- 06   This goes left to right and then drops down a row and left to right again. Value is 00 through 07
@@ -2567,7 +2567,7 @@ func.incoming[0x04B].base = L{
 }
 
 -- If the type is 0x01, 0x04, 0x06, 0x08 or 0x0A, these fields appear in the packet in addition to the base. Maybe more
-func.incoming[0x04B].slot = L{
+func.incoming[0x04B].slot = {
     {ref=func.incoming[0x04B].base, count=1},                           -- 04
     {ctype='char[16]',          label='Player Name'},                           -- 14 This is used for sender (in inbox) and recipient (in outbox)
     {ctype='unsigned int',      label='_unknown8'},                             -- 24   46 32 00 00 and 42 32 00 00 observed - Possibly flags. Rare vs. Rare/Ex.?
@@ -2594,11 +2594,11 @@ enums['ah itype'] = {
 }
 
 func.incoming[0x04C] = {}
-func.incoming[0x04C].base = L{
+func.incoming[0x04C].base = {
     {ctype='unsigned char',     label='Type',               fn=e+{'ah itype'}}, -- 04
 }
 
-func.incoming[0x04C][0x02] = L{
+func.incoming[0x04C][0x02] = {
     {ctype='unsigned char',     label='_unknown1',          const=0xFF},        -- 05
     {ctype='unsigned char',     label='Success',            fn=bool},           -- 06
     {ctype='unsigned char',     label='_unknown2',          const=0x00},        -- 07
@@ -2606,14 +2606,14 @@ func.incoming[0x04C][0x02] = L{
 }
 
 -- Sent when initating logout
-func.incoming[0x04C][0x03] = L{
+func.incoming[0x04C][0x03] = {
     {ctype='unsigned char',     label='_unknown1',          const=0xFF},        -- 05
     {ctype='unsigned char',     label='Success',            fn=bool},           -- 06
     {ctype='unsigned char',     label='_unknown2',          const=0x00},        -- 07
     {ctype='char*',             label='_junk'},                                 -- 08
 }
 
-func.incoming[0x04C][0x04] = L{
+func.incoming[0x04C][0x04] = {
     {ctype='unsigned char',     label='_unknown1',          const=0xFF},        -- 05
     {ctype='unsigned char',     label='Success',            fn=bool},           -- 06
     {ctype='unsigned char',     label='_unknown2'},                             -- 07
@@ -2624,7 +2624,7 @@ func.incoming[0x04C][0x04] = L{
     {ctype='char*',             label='_junk'},                                 -- 11
 }
 
-func.incoming[0x04C][0x05] = L{
+func.incoming[0x04C][0x05] = {
     {ctype='unsigned char',     label='_unknown1',          const=0xFF},        -- 05
     {ctype='unsigned char',     label='Success',            fn=bool},           -- 06
     {ctype='unsigned char',     label='_unknown2',          const=0x00},        -- 07
@@ -2649,7 +2649,7 @@ enums['buy stat'] = {
 -- 0x0A, 0x0B and 0x0D could probably be combined, the fields seem the same.
 -- However, they're populated a bit differently. Both 0x0B and 0x0D are sent twice
 -- on action completion, the second seems to contain updated information.
-func.incoming[0x04C][0x0A] = L{
+func.incoming[0x04C][0x0A] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 05
     {ctype='unsigned char',     label='_unknown1',          const=0x01},        -- 06
     {ctype='unsigned char',     label='_unknown2',          const=0x00},        -- 07
@@ -2668,7 +2668,7 @@ func.incoming[0x04C][0x0A] = L{
     {ctype='unsigned int',      label='Timestamp',          fn=utime},          -- 38
 }
 
-func.incoming[0x04C][0x0B] = L{
+func.incoming[0x04C][0x0B] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 05
     {ctype='unsigned char',     label='_unknown1'},                             -- 06   This packet, like 0x0D, is sent twice, the first one always has 0x02 here, the second one 0x01
     {ctype='unsigned char',     label='_unknown2',          const=0x00},        -- 07
@@ -2687,7 +2687,7 @@ func.incoming[0x04C][0x0B] = L{
     {ctype='unsigned int',      label='Timestamp',          fn=utime},          -- 38
 }
 
-func.incoming[0x04C][0x0D] = L{
+func.incoming[0x04C][0x0D] = {
     {ctype='unsigned char',     label='Slot'},                                  -- 05
     {ctype='unsigned char',     label='_unknown1'},                             -- 06   Some sort of type... the packet seems to always be sent twice, once with this value as 0x02, followed by 0x01
     {ctype='unsigned char',     label='_unknown2'},                             -- 07   If 0x06 is 0x01 this seems to be 0x01 as well, otherwise 0x00
@@ -2706,7 +2706,7 @@ func.incoming[0x04C][0x0D] = L{
     {ctype='unsigned int',      label='Timestamp',          fn=utime},          -- 38
 }
 
-func.incoming[0x04C][0x0E] = L{
+func.incoming[0x04C][0x0E] = {
     {ctype='unsigned char',     label='_unknown1'},                             -- 05
     {ctype='unsigned char',     label='Buy Status',      fn=e+{'buy stat'}},    -- 06
     {ctype='unsigned char',     label='_unknown2'},                             -- 07
@@ -2725,7 +2725,7 @@ func.incoming[0x04C][0x0E] = L{
     {ctype='unsigned int',      label='Timestamp',          fn=utime},          -- 38   Only filled out during pending packets
 }
 
-func.incoming[0x04C][0x10] = L{
+func.incoming[0x04C][0x10] = {
     {ctype='unsigned char',     label='_unknown1',          const=0x00},        -- 05
     {ctype='unsigned char',     label='Success',            fn=bool},           -- 06
     {ctype='unsigned char',     label='_unknown2',          const=0x00},        -- 07
@@ -2739,7 +2739,7 @@ do
     local types = func.incoming[0x04C]
 
     fields.incoming[0x04C] = function(data, type)
-        return types.base + (types[type or data:byte(5)] or L{})
+        return merge(types.base, types[type or data:byte(5)] or {})
     end
 end
 
@@ -2747,7 +2747,7 @@ end
 -- Length of the packet may vary based on message length? Kind of hard to test.
 -- The server message appears to generate some kind of feedback to the server based on the flags?
 -- If you set the first byte to 0 in incoming chunk with eval and do /smes, the message will not display until you unload eval.
-fields.incoming[0x4D] = L{
+fields.incoming[0x4D] = {
     {ctype='unsigned char',     label='_unknown1'},                             -- 04  01  Message does not appear without this
     {ctype='unsigned char',     label='_unknown2'},                             -- 05  01  Nonessential to message appearance
     {ctype='unsigned char',     label='_unknown3'},                             -- 06  01  Message does not appear without this
@@ -2760,7 +2760,7 @@ fields.incoming[0x4D] = L{
 }
 
 -- Data Download 2
-fields.incoming[0x04F] = L{
+fields.incoming[0x04F] = {
 --   This packet's contents are nonessential. They are often leftovers from other outgoing
 --   packets. It is common to see things like inventory size, equipment information, and
 --   character ID in this packet. They do not appear to be meaningful and the client functions
@@ -2770,7 +2770,7 @@ fields.incoming[0x04F] = L{
 }
 
 -- Equip
-fields.incoming[0x050] = L{
+fields.incoming[0x050] = {
     {ctype='unsigned char',     label='Inventory Index',    fn=invp+{0x06}},    -- 04
     {ctype='unsigned char',     label='Equipment Slot',     fn=slot},           -- 05
     {ctype='unsigned char',     label='Inventory Bag',      fn=bag},            -- 06
@@ -2778,7 +2778,7 @@ fields.incoming[0x050] = L{
 }
 
 -- Model Change
-fields.incoming[0x051] = L{
+fields.incoming[0x051] = {
     {ctype='unsigned char',     label='Face'},                                  -- 04
     {ctype='unsigned char',     label='Race'},                                  -- 05
     {ctype='unsigned short',    label='Head'},                                  -- 06
@@ -2801,23 +2801,23 @@ enums[0x052] = {
 }
 
 func.incoming[0x052] = {}
-func.incoming[0x052].base = L{
+func.incoming[0x052].base = {
     {ctype='unsigned char',     label='Type',               fn=e+{0x052}},      -- 04
 }
 
-func.incoming[0x052][0x02] = L{
+func.incoming[0x052][0x02] = {
     {ctype='unsigned short',    label='Menu ID'},                               -- 05
 }
 
 -- NPC Release
 fields.incoming[0x052] = function(data, type)
-    return func.incoming[0x052].base + (func.incoming[0x052][type or data:byte(5)] or L{})
+    return merge(func.incoming[0x052].base, func.incoming[0x052][type or data:byte(5)] or {})
 end
 
 -- Logout Time
 -- This packet is likely used for an entire class of system messages,
 -- but the only one commonly encountered is the logout counter.
-fields.incoming[0x053] = L{
+fields.incoming[0x053] = {
     {ctype='unsigned int',      label='param'},                                 -- 04   Parameter
     {ctype='unsigned int',      label='_unknown1'},                             -- 08   00 00 00 00 observed
     {ctype='unsigned short',    label='Message ID'},                            -- 0C   It is unclear which dialogue table this corresponds to
@@ -2825,7 +2825,7 @@ fields.incoming[0x053] = L{
 }
 
 -- Key Item Log
-fields.incoming[0x055] = L{
+fields.incoming[0x055] = {
     -- There are 6 of these packets sent on zone, which likely corresponds to the 6 categories of key items.
     -- FFing these packets between bytes 0x14 and 0x82 gives you access to all (or almost all) key items.
     {ctype='data[0x40]',        label='Key item available', fn=hex+{0x40}},     -- 04
@@ -2873,14 +2873,14 @@ enums.quest_mission_log = {
 
 func.incoming[0x056] = {}
 fields.incoming[0x056] = function (data, type)
-    return (func.incoming[0x056][type or data and data:unpack('H',0x25)] or L{{ctype='data[32]', label='Quest Flags'}}) + func.incoming[0x056].type
+    return (func.incoming[0x056][type or data and data:unpack('H',0x25)] or {{ctype='data[32]', label='Quest Flags'}}) + func.incoming[0x056].type
 end
 
-func.incoming[0x056].type = L{
+func.incoming[0x056].type = {
     {ctype='unsigned short',label='Type',       fn=e+{'quest_mission_log'}}     -- 24
 }
 
-func.incoming[0x056][0x0080] = L{
+func.incoming[0x056][0x0080] = {
     {ctype='data[16]',      label='Current TOAU Quests'},                       -- 04
     {ctype='int',           label='Current Assault Mission'},                   -- 14
     {ctype='int',           label='Current TOAU Mission'},                      -- 18
@@ -2888,30 +2888,30 @@ func.incoming[0x056][0x0080] = L{
     {ctype='int',           label='Current Campaign Mission'},                  -- 20
 }
 
-func.incoming[0x056][0x00C0] = L{
+func.incoming[0x056][0x00C0] = {
     {ctype='data[16]',      label='Completed TOAU Quests'},                     -- 04
     {ctype='data[16]',      label='Completed Assaults'},                        -- 14
 }
 
-func.incoming[0x056][0x00D0] = L{
+func.incoming[0x056][0x00D0] = {
     {ctype='data[8]',       label='Completed San d\'Oria Missions'},            -- 04
     {ctype='data[8]',       label='Completed Bastok Missions'},                 -- 0C
     {ctype='data[8]',       label='Completed Windurst Missions'},               -- 14
     {ctype='data[8]',       label='Completed Zilart Missions'},                 -- 1C
 }
 
-func.incoming[0x056][0x00D8] = L{
+func.incoming[0x056][0x00D8] = {
     {ctype='data[8]',       label='Completed TOAU Missions'},                   -- 04
     {ctype='data[8]',       label='Completed WOTG Missions'},                   -- 0C
     {ctype='data[16]',      label='_junk'},                                     -- 14
 }
 
-func.incoming[0x056][0xFFFE] = L{
+func.incoming[0x056][0xFFFE] = {
     {ctype='int',           label='Current TVR Mission'},                       -- 04
     {ctype='data[28]',      label='_junk'},                                     -- 08
 }
 
-func.incoming[0x056][0xFFFF] = L{
+func.incoming[0x056][0xFFFF] = {
     {ctype='int',           label='Nation'},                                    -- 04
     {ctype='int',           label='Current Nation Mission'},                    -- 08
     {ctype='int',           label='Current ROZ Mission'},                       -- 0C
@@ -2927,7 +2927,7 @@ func.incoming[0x056][0xFFFF] = L{
 }
 
 -- Weather Change
-fields.incoming[0x057] = L{
+fields.incoming[0x057] = {
     {ctype='unsigned int',      label='Vanadiel Time',      fn=vtime},          -- 04   Units of minutes.
     {ctype='unsigned char',     label='Weather',            fn=weather},        -- 08
     {ctype='unsigned char',     label='_unknown1'},                             -- 09
@@ -2941,14 +2941,14 @@ enums.spawntype = {
 }
 
 -- Assist Response
-fields.incoming[0x058] = L{
+fields.incoming[0x058] = {
     {ctype='unsigned int',      label='Player',             fn=id},             -- 04
     {ctype='unsigned int',      label='Target',             fn=id},             -- 08
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 0C
 }
 
 -- Emote
-fields.incoming[0x05A] = L{
+fields.incoming[0x05A] = {
     {ctype='unsigned int',      label='Player ID',          fn=id},             -- 04
     {ctype='unsigned int',      label='Target ID',          fn=id},             -- 08
     {ctype='unsigned short',    label='Player Index',       fn=index},          -- 0C
@@ -2962,7 +2962,7 @@ fields.incoming[0x05A] = L{
 }
 
 -- Spawn
-fields.incoming[0x05B] = L{
+fields.incoming[0x05B] = {
     {ctype='float',             label='X'},                                     -- 04
     {ctype='float',             label='Z'},                                     -- 08
     {ctype='float',             label='Y'},                                     -- 0C
@@ -2974,7 +2974,7 @@ fields.incoming[0x05B] = L{
 }
 
 -- Dialogue Information
-fields.incoming[0x05C] = L{
+fields.incoming[0x05C] = {
     {ctype='data[32]',          label='Menu Parameters'},                       -- 04   How information is packed in this region depends on the particular dialogue exchange.
 }
 
@@ -3028,7 +3028,7 @@ fields.incoming[0x05C] = L{
     -- 4 following bits -- Number of Prisoners
     -- 9 following bits -- No clear purpose
 
-fields.incoming[0x05E] = L{
+fields.incoming[0x05E] = {
     {ctype='unsigned char',     label='Balance of Power'},                      -- 04   Bitpacked: xxww bbss  -- Unclear what the first two bits are for. Number stored is ranking (0-3)
     {ctype='unsigned char',     label='Alliance Indicator'},                    -- 05   Indicates whether two nations are allied (always the bottom two).
     {ctype='data[20]',          label='_unknown1'},                             -- 06   All Zeros, and changed nothing when 0xFF'd.
@@ -3085,13 +3085,13 @@ fields.incoming[0x05E] = L{
 }
 
 -- Music Change
-fields.incoming[0x05F] = L{
+fields.incoming[0x05F] = {
     {ctype='unsigned short',    label='BGM Type'},                              -- 04   01 = idle music, 06 = mog house music. 00, 02, and 03 are fight musics and some other stuff.
     {ctype='unsigned short',    label='Song ID'},                               -- 06   See the setBGM addon for more information
 }
 
 -- Char Stats
-fields.incoming[0x061] = L{
+fields.incoming[0x061] = {
     {ctype='unsigned int',      label='Maximum HP'},                            -- 04
     {ctype='unsigned int',      label='Maximum MP'},                            -- 08
     {ctype='unsigned char',     label='Main Job',           fn=job},            -- 0C
@@ -3164,7 +3164,7 @@ types.craft_skill = L{
 }
 
 -- Skills Update
-fields.incoming[0x062] = L{
+fields.incoming[0x062] = {
     {ctype='char[124]',         label='_junk1'},
     {ref=types.combat_skill,    res={'skills', 0x00},       count=0x30},        -- 80
     {ref=types.craft_skill,     res={'skills', 0x30},       count=0x0A},        -- E0
@@ -3178,14 +3178,14 @@ fields.incoming[0x062] = L{
 
 func.incoming[0x063] = {}
 fields.incoming[0x063] = function(data, type)
-    return func.incoming[0x063].base + (func.incoming[0x063][type or data:byte(5)] or L{})
+    return merge(func.incoming[0x063].base, func.incoming[0x063][type or data:byte(5)] or {})
 end
 
-func.incoming[0x063].base = L{
+func.incoming[0x063].base = {
     {ctype='unsigned short',    label='Order'},                                 -- 04
 }
 
-func.incoming[0x063][0x02] = L{
+func.incoming[0x063][0x02] = {
     {ctype='unsigned short',    label='_unknown1',          const=0x000C},      -- 06
     {ctype='unsigned short',    label='Limit Points'},                          -- 08
     {ctype='bit[7]',            label='Merit Points'},                          -- 0A
@@ -3196,7 +3196,7 @@ func.incoming[0x063][0x02] = L{
     {ctype='unsigned char',     label='Max Merit Points'},                      -- 0C
 }
 
-func.incoming[0x063][0x03] = L{
+func.incoming[0x063][0x03] = {
     {ctype='unsigned short',    label='_flags1'},                               -- 06   Consistently D8 for me
     {ctype='unsigned short',    label='_flags2'},                               -- 08   Vary when I change species
     {ctype='unsigned short',    label='_flags3'},                               -- 0A   Consistent across species
@@ -3212,7 +3212,7 @@ func.incoming[0x063][0x03] = L{
     {ctype='data[128]',         label='Monster Level Char field'},              -- 5C   Mapped onto the item ID for these creatures. (00 doesn't exist, 01 is rabbit, 02 is behemoth, etc.)
 }
 
-func.incoming[0x063][0x04] = L{
+func.incoming[0x063][0x04] = {
     {ctype='unsigned short',    label='_unknown1'},                             -- 06   B0 00
     {ctype='data[126]',         label='_unknown2'},                             -- 08   FF-ing has no effect.
     {ctype='unsigned char',     label='Slime Level'},                           -- 86
@@ -3227,21 +3227,21 @@ types.job_point_info = L{
     {ctype='unsigned short',    label='Spent Job Points'},                      -- 04
 }
 
-func.incoming[0x063][0x05] = L{
+func.incoming[0x063][0x05] = {
     {ctype='unsigned short',    label='_unknown1',          const=0x0098},      -- 06
     {ctype='unsigned short',    label='_unknown2'},                             -- 08   Lowest bit of this might indicate JP availability
     {ctype='unsigned short',    label='_unknown3'},                             -- 0A
     {ref=types.job_point_info,  res={'jobs', 0x00},         count=24},          -- 0C
 }
 
-func.incoming[0x063][0x09] = L{
+func.incoming[0x063][0x09] = {
     {ctype='unsigned short',    label='_unknown1',          const=0x00C4},      -- 06
     {ctype='unsigned short[32]',label='Buffs',              fn=buff},           -- 08
     {ctype='unsigned int[32]',  label='Time',               fn=bufftime},       -- 48
 }
 
 -- Repositioning
-fields.incoming[0x065] = L{
+fields.incoming[0x065] = {
 -- This is identical to the spawn packet, but has 4 more unused bytes.
     {ctype='float',             label='X'},                                     -- 04
     {ctype='float',             label='Z'},                                     -- 08
@@ -3254,7 +3254,7 @@ fields.incoming[0x065] = L{
 }
 
 -- Pet Info
-fields.incoming[0x067] = L{
+fields.incoming[0x067] = {
 -- The length of this packet is 24, 28, 36 or 40 bytes, featuring a 0, 4, 8, 12, or 16 byte name field.
 
 -- The Mask is a bitpacked combination of a number indicating the type of information in the packet and
@@ -3282,7 +3282,7 @@ fields.incoming[0x067] = L{
 
 -- Pet Status
 -- It is sent every time a pet performs an action, every time anything about its vitals changes (HP, MP, TP) and every time its target changes
-fields.incoming[0x068] = L{
+fields.incoming[0x068] = {
     {ctype='bit[6]',            label='Message Type',       const=0x04},        -- 04   Seems to always be 4
     {ctype='bit[10]',           label='Message Length'},                        -- 05   Number of bytes from the start of the packet (including header) until the last non-null character in the name
     {ctype='unsigned short',    label='Owner Index',        fn=index},          -- 06
@@ -3302,7 +3302,7 @@ types.synth_skills = L{
 }
 
 -- Self Synth Result
-fields.incoming[0x06F] = L{
+fields.incoming[0x06F] = {
     {ctype='unsigned char',     label='Result',             fn=e+{'synth'}},    -- 04
     {ctype='signed char',       label='Quality'},                               -- 05
     {ctype='unsigned char',     label='Count'},                                 -- 06   Even set for fail (set as the NQ amount in that case)
@@ -3315,7 +3315,7 @@ fields.incoming[0x06F] = L{
 }
 
 -- Others Synth Result
-fields.incoming[0x070] = L{
+fields.incoming[0x070] = {
     {ctype='unsigned char',     label='Result',             fn=e+{'synth'}},    -- 04
     {ctype='signed char',       label='Quality'},                               -- 05
     {ctype='unsigned char',     label='Count'},                                 -- 06
@@ -3333,7 +3333,7 @@ do
     local types = func.incoming[0x075]
 
     fields.incoming[0x075] = function(data, type)
-        return types.base + (types[type] or (data:byte(0x025) > 1 and types.bars) or types.default)
+        return merge(types.base, types[type] or (data:byte(0x025) > 1 and types.bars) or types.default)
     end
 end
 
@@ -3350,7 +3350,7 @@ types.bars = L{
     {ctype='char[16]',          label='Bar String'},                            -- 2C   Bar 1 for mask/izzat | Bar 2 Main slot | Bar 3 Sub slot | Bar 4 Ranged slot | Bar 5 Neck slot
 }
 
-func.incoming[0x075].base = L{
+func.incoming[0x075].base = {
     {ctype='unsigned int',      label='Fight Designation'},                     -- 04   Anything other than 0 makes a timer. 0 deletes the timer.
     {ctype='unsigned int',      label='Timestamp Offset',   fn=time},           -- 08   Number of seconds since 15:00:00 GMT 31/12/2002 (0x3C307D70)
     {ctype='unsigned int',      label='Fight Duration',     fn=time},           -- 0C
@@ -3360,11 +3360,11 @@ func.incoming[0x075].base = L{
     {ctype='unsigned char',     label='Type',               fn=e+{0x075}},      -- 24   most likely a bitflag where first bit activates the timer and bit 2 activates the bars
 }
 
-func.incoming[0x075].default = L{
+func.incoming[0x075].default = {
     {ctype='data[135]',          label='_junk1'},                               -- 28   Seems to be junk
 }
 
-func.incoming[0x075].bars = L{
+func.incoming[0x075].bars = {
     {ctype='unsigned char',     label='_unknown2'},                             -- 25
     {ctype='unsigned short',    label='_unknown3'},                             -- 26   Value changes constatly
     {ref=types.bars,            count=5},                                       -- 28
@@ -3383,12 +3383,12 @@ types.party_buff_entry = L{
     {ctype='data[32]',          label='Buffs'},                                 -- 10
 }
 
-fields.incoming[0x076] = L{
+fields.incoming[0x076] = {
     {ref=types.party_buff_entry,label='Party Buffs',        count=5},           -- 04  This is 00'd out for absent party members.
 }
 
 -- Proposal
-fields.incoming[0x078] = L{
+fields.incoming[0x078] = {
     {ctype='unsigned int',      label='Proposer ID',        fn=id},             -- 04
     {ctype='unsigned int',      label='_unknown1'},                             -- 08  Proposal ID?
     {ctype='unsigned short',    label='Proposer Index'},                        -- 0C
@@ -3398,7 +3398,7 @@ fields.incoming[0x078] = L{
 }
 
 -- Proposal Update
-fields.incoming[0x079] = L{
+fields.incoming[0x079] = {
     {ctype='unsigned int',      label='_unknown1'},                             -- 04
     {ctype='data[21]',          label='_unknown2'},                             -- 08  Likely contains information about the current chat mode and vote count
     {ctype='char[16]',          label='Proposer Name'},                         -- 1D
@@ -3407,7 +3407,7 @@ fields.incoming[0x079] = L{
 
 -- Guild Buy Response
 -- Sent when buying an item from a guild NPC
-fields.incoming[0x082] = L{
+fields.incoming[0x082] = {
     {ctype='unsigned short',    label='Item',               fn=item},           -- 08
     {ctype='unsigned char',     label='_junk1'},                                -- 0A   No obvious purpose
     {ctype='unsigned char',     label='Count'},                                 -- 0B   Number you bought
@@ -3420,7 +3420,7 @@ types.guild_entry = L{
     {ctype='unsigned int',      label='Price'},                                 -- 04
 }
 -- Guild Inv List
-fields.incoming[0x083] = L{
+fields.incoming[0x083] = {
     {ref=types.guild_entry,     label='Item',               count='30'},        -- 04
     {ctype='unsigned char',     label='Item Count'},                            -- F4
     {ctype='bit[4]',            label='Order'},                                 -- F5
@@ -3430,14 +3430,14 @@ fields.incoming[0x083] = L{
 
 -- Guild Sell Response
 -- Sent when selling an item to a guild NPC
-fields.incoming[0x084] = L{
+fields.incoming[0x084] = {
     {ctype='unsigned short',    label='Item',               fn=item},           -- 08
     {ctype='unsigned char',     label='_junk1'},                                -- 0A   No obvious purpose
     {ctype='unsigned char',     label='Count'},                                 -- 0B   Number you bought. If 0, the transaction failed.
 }
 
 -- Guild Sale List
-fields.incoming[0x085] = L{
+fields.incoming[0x085] = {
     {ref=types.guild_entry,     label='Item',               count='30'},        -- 04
     {ctype='unsigned char',     label='Item Count'},                            -- F4
     {ctype='bit[4]',            label='Order'},                                 -- F5
@@ -3446,7 +3446,7 @@ fields.incoming[0x085] = L{
 }
 -- Guild Open
 -- Sent to update guild status or open the guild menu.
-fields.incoming[0x086] = L{
+fields.incoming[0x086] = {
     {ctype='unsigned char',     label='Open Menu'},                             -- 04   0x00 = Open guild menu, 0x01 = Guild is closed, 0x03 = nothing, so this is treated as an unsigned char
     {ctype='data[3]',           label='_junk1'},                                -- 05   Does not seem to matter in any permutation of this packet
     {ctype='data[3]',           label='Guild Hours'},                           -- 08   First 1 indicates the opening hour. First 0 after that indicates the closing hour. In the event that there are no 0s, 91022244 is used.
@@ -3461,7 +3461,7 @@ types.merit_entry = L{
 
 -- Merits
 fields.incoming[0x08C] = function(data, merits)
-    return L{
+    return {
         {ctype='unsigned char', label='Count'},                                 -- 04   Number of merits entries in this packet (possibly a short, although it wouldn't make sense)
         {ctype='data[3]',       label='_unknown1'},                             -- 05   Always 00 0F 01?
         {ref=types.merit_entry, count=merits or data:byte(5)},                  -- 08
@@ -3480,7 +3480,7 @@ types.job_point = L{
 -- The below pattern repeats itself for the entirety of the packet. There are 2 jobs per packet,
 -- and 11 of these packets are sent at the moment in response to the first 0x0C0 outgoing packet since zoning.
 -- This is how it works as of 3-19-14, and it is safe to assume that it will change in the future.
-fields.incoming[0x08D] = L{
+fields.incoming[0x08D] = {
     {ref=types.job_point,       count='*'},                                     -- 04
 }
 
@@ -3501,7 +3501,7 @@ types.alliance_member = L{
 
 -- Party Map Marker
 -- This packet is ignored if your party member is within 50' of you.
-fields.incoming[0x0A0] = L{
+fields.incoming[0x0A0] = {
     {ctype='unsigned int',      label='ID',                 fn=id},             -- 04
     {ctype='unsigned short',    label='Zone',               fn=zone},           -- 08
     {ctype='unsigned short',    label='_unknown1'},                             -- 0A   Look like junk
@@ -3511,25 +3511,25 @@ fields.incoming[0x0A0] = L{
 }
 
 --0x0AA, 0x0AC, and 0x0AE are all bitfields where the lsb indicates whether you have index 0 of the related resource.
-fields.incoming[0x0AA] = L{
+fields.incoming[0x0AA] = {
     {ctype='data[0x80]',        label='Spells'},                                -- 04
 }
 
-fields.incoming[0x0AC] = L{
+fields.incoming[0x0AC] = {
     {ctype='data[0x40]',        label='Weapon Skills'},                         -- 04
     {ctype='data[0x40]',        label='Job Abilities'},                         -- 44
     {ctype='data[0x40]',        label='Pet Abilities'},                         -- 84
     {ctype='data[0x20]',        label='Job Traits'},                            -- C4
 }
 
-fields.incoming[0x0AE] = L{
+fields.incoming[0x0AE] = {
     {ctype='data[7]',        label='Mounts'},                                -- 04
 }
 
 -- Moblin Maze Mongers information
 -- It appears that they anticipated a substantial expansion of the system,
 -- but field sizes here are limited to the available items.
-fields.incoming[0x0AD] = L{
+fields.incoming[0x0AD] = {
     {ctype='bit[16]',           label='Maze Vouchers'},
     {ctype='data[6]',           label='_junk1'},
     {ctype='bit[128]',          label='Maze Runes'},
@@ -3537,14 +3537,14 @@ fields.incoming[0x0AD] = L{
 }
 
 -- Help Desk submenu open
-fields.incoming[0x0B5] = L{
+fields.incoming[0x0B5] = {
     {ctype='data[0x14]',        label='_unknown1'},                             -- 04
     {ctype='unsigned int',      label='Number of Opens'},                       -- 18
     {ctype='unsigned int',      label='_unknown2'},                             -- 1C
 }
 
 -- Alliance status update
-fields.incoming[0x0C8] = L{
+fields.incoming[0x0C8] = {
     {ctype='unsigned char',     label='_unknown1'},                             -- 04
     {ctype='data[3]',           label='_junk1'},                                -- 05
     {ref=types.alliance_member, count=18},                                      -- 08
@@ -3561,7 +3561,7 @@ types.check_item = L{
 -- Check data
 func.incoming[0x0C9] = {}
 fields.incoming[0x0C9] = function(data, type)
-    return func.incoming[0x0C9].base + func.incoming[0x0C9][type or data:byte(0x0B)]
+    return merge(func.incoming[0x0C9].base, func.incoming[0x0C9][type or data:byte(0x0B)])
 end
 
 enums[0x0C9] = {
@@ -3570,21 +3570,21 @@ enums[0x0C9] = {
 }
 
 -- Common to all messages
-func.incoming[0x0C9].base = L{
+func.incoming[0x0C9].base = {
     {ctype='unsigned int',      label='Target ID',          fn=id},             -- 04
     {ctype='unsigned short',    label='Target Index',       fn=index},          -- 08
     {ctype='unsigned char',     label='Type',               fn=e+{0x0C9}},      -- 0A
 }
 
 -- Equipment listing
-func.incoming[0x0C9][0x03] = L{
+func.incoming[0x0C9][0x03] = {
     {ctype='unsigned char',     label='Count'},                                 -- 0B
     {ref=types.check_item,      count_ref=0x0B},                                -- 0C
 }
 
 -- Metadata
 -- The title needs to be somewhere in here, but not sure where, maybe bit packed?
-func.incoming[0x0C9][0x01] = L{
+func.incoming[0x0C9][0x01] = {
     {ctype='data[3]',           label='_junk1'},                                -- 0B
     {ctype='unsigned char',     label='Icon Set Subtype'},                      -- 0E   0 = Unopened Linkshell?, 1 = Linkshell, 2 = Pearlsack, 3 = Linkpearl, 4 = Ripped Pearlsack (I think), 5 = Broken Linkpearl?
     {ctype='unsigned char',     label='Icon Set ID'},                           -- 0F   This identifies the icon set, always 2 for linkshells.
@@ -3605,7 +3605,7 @@ func.incoming[0x0C9][0x01] = L{
 }
 
 -- Bazaar Message
-fields.incoming[0x0CA] = L{
+fields.incoming[0x0CA] = {
     {ctype='char[124]',         label='Bazaar Message'},                        -- 04   Terminated with a vertical tab
     {ctype='char[16]',          label='Player Name'},                           -- 80
     {ctype='unsigned short',    label='Player Title ID'},                       -- 90
@@ -3613,7 +3613,7 @@ fields.incoming[0x0CA] = L{
 }
 
 -- LS Message
-fields.incoming[0x0CC] = L{
+fields.incoming[0x0CC] = {
     {ctype='int',               label='_unknown1'},                             -- 04
     {ctype='char[128]',         label='Message'},                               -- 08
     {ctype='unsigned int',      label='Timestamp',          fn=time},           -- 88
@@ -3623,7 +3623,7 @@ fields.incoming[0x0CC] = L{
 }
 
 -- Found Item
-fields.incoming[0x0D2] = L{
+fields.incoming[0x0D2] = {
     {ctype='unsigned int',      label='_unknown1'},                             -- 04   Could be characters starting the line - FD 02 02 18 observed
                                                                                 -- 04   Arcon: Only ever observed 0x00000001 for this
     {ctype='unsigned int',      label='Dropper',            fn=id},             -- 08
@@ -3640,7 +3640,7 @@ fields.incoming[0x0D2] = L{
 }
 
 -- Item lot/drop
-fields.incoming[0x0D3] = L{
+fields.incoming[0x0D3] = {
     {ctype='unsigned int',      label='Highest Lotter',     fn=id},             -- 04
     {ctype='unsigned int',      label='Current Lotter',     fn=id},             -- 08
     {ctype='unsigned short',    label='Highest Lotter Index',fn=index},         -- 0C
@@ -3656,7 +3656,7 @@ fields.incoming[0x0D3] = L{
 }
 
 -- Party Invite
-fields.incoming[0x0DC] = L{
+fields.incoming[0x0DC] = {
     {ctype='unsigned int',      label='Inviter ID',         fn=id},             -- 04
     {ctype='unsigned int',      label='Flags'},                                 -- 08   This may also contain the type of invite (alliance vs. party)
     {ctype='char[16]',          label='Inviter Name'},                          -- 0C
@@ -3665,7 +3665,7 @@ fields.incoming[0x0DC] = L{
 }
 
 -- Party member update
-fields.incoming[0x0DD] = L{
+fields.incoming[0x0DD] = {
     {ctype='unsigned int',      label='ID',                 fn=id},             -- 04
     {ctype='unsigned int',      label='HP'},                                    -- 08
     {ctype='unsigned int',      label='MP'},                                    -- 0C
@@ -3692,13 +3692,13 @@ fields.incoming[0x0DD] = L{
 -- Unnamed 0xDE packet
 -- 8 bytes long, sent in response to opening/closing mog house. Occasionally sent when zoning.
 -- Injecting it with different values has no obvious effect.
---[[fields.incoming[0x0DE] = L{
+--[[fields.incoming[0x0DE] = {
     {ctype='unsigned char',     label='type'},                                  -- 04  Was always 0x4 for opening/closing mog house
     {ctype='data[3]',           label='_junk1'},                                -- 05  Looked like junk
 }]]
 
 -- Char Update
-fields.incoming[0x0DF] = L{
+fields.incoming[0x0DF] = {
     {ctype='unsigned int',      label='ID',                 fn=id},             -- 04
     {ctype='unsigned int',      label='HP'},                                    -- 08
     {ctype='unsigned int',      label='MP'},                                    -- 0C
@@ -3723,7 +3723,7 @@ fields.incoming[0x0DF] = L{
 -- Unknown packet 0x0E0: I still can't make heads or tails of the content. The packet is always 8 bytes long.
 
 -- Linkshell Equip
-fields.incoming[0x0E0] = L{
+fields.incoming[0x0E0] = {
     {ctype='unsigned char',     label='Linkshell Number'},                      -- 04
     {ctype='unsigned char',     label='Inventory Slot'},                        -- 05
     {ctype='unsigned char',     label='Bag'},                                   -- 06
@@ -3731,13 +3731,13 @@ fields.incoming[0x0E0] = L{
 }
 
 -- Party Member List
-fields.incoming[0x0E1] = L{
+fields.incoming[0x0E1] = {
     {ctype='unsigned short',    label='Party ID'},                              -- 04 For whatever reason, this is always valid ASCII in my captured packets.
     {ctype='unsigned short',    label='_unknown1',          const=0x8000},      -- 06  Likely contains information about the current chat mode and vote count
 }
 
 -- Char Info
-fields.incoming[0x0E2] = L{
+fields.incoming[0x0E2] = {
     {ctype='unsigned int',      label='ID',                 fn=id},             -- 04
     {ctype='unsigned int',      label='HP'},                                    -- 08
     {ctype='unsigned int',      label='MP'},                                    -- 0A
@@ -3756,7 +3756,7 @@ fields.incoming[0x0E2] = L{
 }
 
 -- Widescan Mob
-fields.incoming[0x0F4] = L{
+fields.incoming[0x0F4] = {
     {ctype='unsigned short',    label='Index',              fn=index},          -- 04
     {ctype='unsigned char',     label='Level'},                                 -- 06
     {ctype='unsigned char',     label='Type',               fn=e+{'ws mob'}},   -- 07
@@ -3766,7 +3766,7 @@ fields.incoming[0x0F4] = L{
 }
 
 -- Widescan Track
-fields.incoming[0x0F5] = L{
+fields.incoming[0x0F5] = {
     {ctype='float',             label='X'},                                     -- 04
     {ctype='float',             label='Z'},                                     -- 08
     {ctype='float',             label='Y'},                                     -- 0C
@@ -3777,7 +3777,7 @@ fields.incoming[0x0F5] = L{
 }
 
 -- Widescan Mark
-fields.incoming[0x0F6] = L{
+fields.incoming[0x0F6] = {
     {ctype='unsigned int',      label='Type',               fn=e+{'ws mark'}},  -- 04
 }
 
@@ -3787,7 +3787,7 @@ enums['reraise'] = {
 }
 
 -- Reraise Activation
-fields.incoming[0x0F9] = L{
+fields.incoming[0x0F9] = {
     {ctype='unsigned int',      label='ID',                 fn=id},             -- 04
     {ctype='unsigned short',    label='Index',              fn=index},          -- 08
     {ctype='unsigned char',     label='Category',           fn=e+{'reraise'}},  -- 0A
@@ -3795,7 +3795,7 @@ fields.incoming[0x0F9] = L{
 }
 
 -- Furniture Interaction
-fields.incoming[0x0FA] = L{
+fields.incoming[0x0FA] = {
     {ctype='unsigned short',    label='Item',               fn=item},           -- 04
     {ctype='data[6]',           label='_unknown1'},                             -- 06  Always 00s for me
     {ctype='unsigned char',     label='Safe Slot'},                             -- 0C  Safe slot for the furniture being interacted with
@@ -3803,7 +3803,7 @@ fields.incoming[0x0FA] = L{
 }
 
 -- Bazaar item listing
-fields.incoming[0x105] = L{
+fields.incoming[0x105] = {
     {ctype='unsigned int',      label='Price',              fn=gil},            -- 04
     {ctype='unsigned int',      label='Count'},                                 -- 08
     {ctype='unsigned short',    label='_unknown1'},                             -- 0C
@@ -3814,7 +3814,7 @@ fields.incoming[0x105] = L{
 -- Bazaar Seller Info Packet
 -- Information on the purchase sent to the buyer when they attempt to buy
 -- something from a bazaar (whether or not they are successful)
-fields.incoming[0x106] = L{
+fields.incoming[0x106] = {
     {ctype='unsigned int',      label='Type',               fn=e+{'try'}},      -- 04
     {ctype='char[16]',          label='Name'},                                  -- 08
 }
@@ -3823,13 +3823,13 @@ fields.incoming[0x106] = L{
 -- Sent when the bazaar closes while you're browsing it
 -- This includes you buying the last item which leads to the message:
 -- "Player's bazaar was closed midway through your transaction"
-fields.incoming[0x107] = L{
+fields.incoming[0x107] = {
     {ctype='char[16]',          label='Name'},                                  -- 04
 }
 
 -- Bazaar visitor
 -- Sent when someone opens your bazaar
-fields.incoming[0x108] = L{
+fields.incoming[0x108] = {
     {ctype='unsigned int',      label='ID',                 fn=id},             -- 04
     {ctype='unsigned int',      label='Type',               fn=e+{'bazaar'}},   -- 08
     {ctype='unsigned char',     label='_unknown1',          const=0x00},        -- 0C   Always zero?
@@ -3840,7 +3840,7 @@ fields.incoming[0x108] = L{
 
 -- Bazaar Purchase Info Packet
 -- Information on the purchase sent to the buyer when the purchase is successful.
-fields.incoming[0x109] = L{
+fields.incoming[0x109] = {
     {ctype='unsigned int',      label='Buyer ID',           fn=id},             -- 04
     {ctype='unsigned int',      label='Quantity'},                              -- 08
     {ctype='unsigned short',    label='Buyer Index',        fn=index},          -- 0C
@@ -3851,7 +3851,7 @@ fields.incoming[0x109] = L{
 
 -- Bazaar Buyer Info Packet
 -- Information on the purchase sent to the seller when a sale is successful.
-fields.incoming[0x10A] = L{
+fields.incoming[0x10A] = {
     {ctype='unsigned int',      label='Quantity'},                              -- 04
     {ctype='unsigned short',    label='Item ID'},                               -- 08
     {ctype='char[16]',          label='Buyer Name'},                            -- 0A
@@ -3861,12 +3861,12 @@ fields.incoming[0x10A] = L{
 
 -- Bazaar Open Packet
 -- Packet sent when you open your bazaar.
-fields.incoming[0x10B] = L{
+fields.incoming[0x10B] = {
     {ctype='unsigned int',      label='_unknown1'},                             -- 04   Was 00 00 00 00 for me
 }
 
 -- Sparks update packet
-fields.incoming[0x110] = L{
+fields.incoming[0x110] = {
     {ctype='unsigned int',      label='Sparks Total'},                          -- 04
     {ctype='unsigned char',     label='Unity (Shared) designator'},             -- 08   Unity (Shared) designator (0=A, 1=B, 2=C, etc.)
     {ctype='unsigned char',     label='Unity (Person) designator '},            -- 09   The game does not distinguish these
@@ -3879,7 +3879,7 @@ types.roe_quest = L{
 }
 
 -- Eminence Update
-fields.incoming[0x111] = L{
+fields.incoming[0x111] = {
     {ref=types.roe_quest,       count=30},                                      -- 04
     {ctype='data[132]',         label='_junk'},                                 -- 7C   All 0s observed. Likely reserved in case they decide to expand allowed objectives.
     {ctype='bit[12]',           label='Limited Time RoE Quest ID'},             -- 100
@@ -3887,7 +3887,7 @@ fields.incoming[0x111] = L{
 }
 
 -- RoE Quest Log
-fields.incoming[0x112] = L{
+fields.incoming[0x112] = {
     {ctype='data[128]',         label='RoE Quest Bitfield'},                    -- 04   See next line
     -- Bitpacked quest completion flags. The position of the bit is the quest ID.
     -- Data regarding available quests and repeatability is handled client side or
@@ -3896,7 +3896,7 @@ fields.incoming[0x112] = L{
 }
 
 --Currency Info (Currencies I)
-fields.incoming[0x113] = L{
+fields.incoming[0x113] = {
     {ctype='signed int',        label='Conquest Points (San d\'Oria)'},         -- 04
     {ctype='signed int',        label='Conquest Points (Bastok)'},              -- 08
     {ctype='signed int',        label='Conquest Points (Windurst)'},            -- 0C
@@ -3997,7 +3997,7 @@ fields.incoming[0x113] = L{
 }
 
 -- Fish Bite Info
-fields.incoming[0x115] = L{
+fields.incoming[0x115] = {
     {ctype='unsigned short',    label='_unknown1'},                             -- 04
     {ctype='unsigned short',    label='_unknown2'},                             -- 06
     {ctype='unsigned short',    label='_unknown3'},                             -- 08
@@ -4009,12 +4009,12 @@ fields.incoming[0x115] = L{
 }
 
 -- Equipset Build Response
-fields.incoming[0x116] = L{
+fields.incoming[0x116] = {
     {ref=types.equipset_build,  res={'slots', 0x00},        count=0x10},
 }
 
 func.incoming[0x117] = {}
-func.incoming[0x117].base = L{
+func.incoming[0x117].base = {
     {ctype='unsigned char',     label='Count'},                                 -- 04
     {ctype='unsigned char[3]',  label='_unknown1'},                             -- 05
 }
@@ -4023,16 +4023,16 @@ func.incoming[0x117].base = L{
 fields.incoming[0x117] = function(data, count)
     count = count or data:byte(5)
 
-    return func.incoming[0x117].base + L{
+    return merge(func.incoming[0x117].base, {
         -- Only the number given in Count will be properly populated, the rest is junk
         {ref=types.equipset,        count=count},                                   -- 08
         {ctype=('data[%u]'):format((16 - count) * 4), label='_junk1'},              -- 08 + 4 * count
         {ref=types.equipset,        res={'slots', 0x00},        count=0x10},        -- 48
-    }
+    })
 end
 
 -- Currency Info (Currencies2)
-fields.incoming[0x118] = L{
+fields.incoming[0x118] = {
     {ctype='signed int',        label='Bayld'},                                     -- 04
     {ctype='unsigned short',    label='Kinetic Units'},                             -- 08
     {ctype='unsigned char',     label='Coalition Imprimaturs'},                     -- 0A
@@ -4142,7 +4142,7 @@ types.ability_recast = L{
 }
 
 -- Ability timers
-fields.incoming[0x119] = L{
+fields.incoming[0x119] = {
     {ref=types.ability_recast,                              count=0x1F},        -- 04
     {ctype='unsigned short',    label='Mount'},                                 -- FC
 }
