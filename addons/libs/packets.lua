@@ -19,6 +19,8 @@ _libs.packets = packets
 
 local warn = print+{_addon.name and ('%s warning:'):format(_addon.name) or 'Warning:'}
 
+local pack_ids
+
 __meta = __meta or {}
 __meta.Packet = {
     __tostring = function(packet)
@@ -35,12 +37,26 @@ __meta.Packet = {
         return res
     end,
     __index = function(packet, key)
-        local alias = packet._aliases[key]
-        return alias and rawget(packet, alias)
+        for _, field in ipairs(packet._aliases) do
+            if field.alias == key then
+                if field.label then
+                    return packet[field.label]
+                elseif field.ctype then
+                    return packet._raw:unpack(pack_ids[field.ctype], field.index + 1)
+                end
+            end
+        end
+        return nil
     end,
     __newindex = function(packet, key, value)
-        local alias = packet._aliases[key]
-        rawset(packet, alias or key, value)
+        for _, field in ipairs(packet._aliases) do
+            if field.alias == key then
+                field.value = value
+                return
+            end
+        end
+
+        rawset(packet, key, value)
     end,
     __class = 'Packet',
 }
@@ -241,14 +257,14 @@ do
             data = string.char(0):rep(4 + 4 * math.ceil((bits or 0) / 32))
         end
 
-        return parse(fields, data)
+        return parse(fields, data), fields.aliases
     end
 end
 
 -- Type identifiers as declared in lpack.c
 -- Windower uses an adjusted set of identifiers
 -- This is marked where applicable
-local pack_ids = {}
+pack_ids = {}
 pack_ids['bit']             = 'b'   -- Windower exclusive
 pack_ids['boolbit']         = 'q'   -- Windower exclusive
 pack_ids['bool']            = 'B'   -- Windower exclusive
@@ -352,18 +368,12 @@ function packets.parse(dir, data)
         _raw = data,
     }, __meta.Packet)
 
-    local fields = packets.fields(res)
+    local fields, aliases = packets.fields(res)
     if not fields or #fields == 0 then
         return res
     end
 
     local pack_str = fields:map(make_pack_string):concat()
-
-    for field in fields:it() do
-        if field.alias then
-            res._aliases[field.alias] = field.label
-        end
-    end
 
     for key, val in ipairs({res._raw:sub(5):unpack(pack_str)}) do
         local field = fields[key]
@@ -371,6 +381,8 @@ function packets.parse(dir, data)
             res[field.label] = field.enc and field.enc.decode(val) or val
         end
     end
+
+    res._aliases = aliases or {}
 
     return res
 end
@@ -388,7 +400,7 @@ function packets.new(dir, id, values, ...)
         _description = packets.data[dir][id].description,
     }, __meta.Packet)
 
-    local fields = packets.fields(packet)
+    local fields, aliases = packets.fields(packet)
     if not fields then
         warn(('Packet 0x%.3X not recognized.'):format(id))
         return packet
@@ -397,13 +409,6 @@ function packets.new(dir, id, values, ...)
     for field in fields:it() do
         local value = values[field.label]
         packet[field.label] = value
-
-        if field.alias then
-            packet._aliases[field.alias] = field.label
-            if value == nil then
-                packet[field.label] = values[field.alias]
-            end
-        end
 
         -- Data not set
         if not packet[field.label] then
@@ -426,6 +431,8 @@ function packets.new(dir, id, values, ...)
             end
         end
     end
+
+    packet._aliases = aliases or {}
 
     return packet
 end

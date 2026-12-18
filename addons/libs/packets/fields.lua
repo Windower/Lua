@@ -314,6 +314,40 @@ local e = function(t, val)
     return enums[t][val] or ('Unknown value for \'%s\': %s'):format(t, tostring(val))
 end
 
+local merge = function(fields1, fields2)
+    local fields = {}
+
+    do
+        for index, field in ipairs(fields1) do
+            fields[index] = field
+        end
+
+        local offset = #fields
+        for index, field in ipairs(fields2) do
+            fields[offset + index] = field
+        end
+    end
+
+    do
+        if fields1.aliases ~= nil then
+            fields.aliases = {}
+            for index, alias in ipairs(fields1.aliases) do
+                fields.aliases[index] = alias
+            end
+        end
+
+        if fields2.aliases ~= nil then
+            fields.aliases = fields.aliases or {}
+            local offset = #fields.aliases
+            for index, alias in ipairs(fields2.aliases) do
+                fields.aliases[offset + index] = alias
+            end
+        end
+    end
+
+    return fields
+end
+
 --[[
     Outgoing packets
 ]]
@@ -1539,22 +1573,22 @@ enums['mentor icon'] = {
 }
 
 func.incoming[0x017] = {}
-func.incoming[0x017].base = L{
+func.incoming[0x017].base = {
     {ctype='unsigned char',     label='Mode',             fn=chat},             -- 04
 }
-func.incoming[0x017].default = L{
+func.incoming[0x017].default = {
     {ctype='bool',              label='GM'},                                    -- 05
     {ctype='unsigned short',    label='_padding1',},                            -- 06   Reserved for Yell and Assist Modes
     {ctype='char[0xF]',         label='Sender Name'},                           -- 08
     {ctype='char*',             label='Message',          enc=pad(0)},          -- 17   Max of 150 characters
 }
-func.incoming[0x017][0x1A] = L{ -- Yell
+func.incoming[0x017][0x1A] = { -- Yell
     {ctype='bool',              label='GM'},                                    -- 05
     {ctype='unsigned short',    label='Zone',             fn=zone},             -- 06   Zone ID of sender
     {ctype='char[0xF]',         label='Sender Name'},                           -- 08
     {ctype='char*',             label='Message',          enc=pad(0)},          -- 17   Max of 150 characters
 }
-func.incoming[0x017][0x22] = L{ -- AssistJ
+func.incoming[0x017][0x22] = { -- AssistJ
     {ctype='bool',              label='GM'},                                    -- 05
     {ctype='unsigned char',     label='Mastery Rank'},                          -- 06   Sender Mastery Rank
     {ctype='unsigned char',     label='Mentor Icon',      fn=e+{'mentor icon'}},-- 07   Color of Mentor Flag
@@ -1568,7 +1602,7 @@ do
     local types = func.incoming[0x017]
 
     fields.incoming[0x017] = function(data, type)
-        return types.base + (types[type or data and data:byte(5)] or types.default)
+        return merge(types.base, (types[type or data and data:byte(5)] or types.default))
     end
 end
 
