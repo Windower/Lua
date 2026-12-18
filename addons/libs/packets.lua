@@ -136,9 +136,9 @@ do
         end
 
         local bits = 0
-        for _, field in ipairs(fields)
+        for _, field in ipairs(fields) do
             bits = bits + bit_size(field, count)
-        end, 0)
+        end
         return bits
     end
 
