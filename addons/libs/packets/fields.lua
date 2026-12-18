@@ -2878,7 +2878,7 @@ enums.quest_mission_log = {
 
 func.incoming[0x056] = {}
 fields.incoming[0x056] = function (data, type)
-    return (func.incoming[0x056][type or data and data:unpack('H',0x25)] or {{ctype='data[32]', label='Quest Flags'}}) + func.incoming[0x056].type
+    return merge(func.incoming[0x056][type or data and data:unpack('H',0x25)] or {{ctype='data[32]', label='Quest Flags'}}, func.incoming[0x056].type)
 end
 
 func.incoming[0x056].type = {
