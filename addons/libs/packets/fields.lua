@@ -6,8 +6,7 @@ require('pack')
 require('functions')
 require('strings')
 require('maths')
-require('lists')
-require('sets')
+require('tables')
 
 local fields = {}
 fields.outgoing = {}
@@ -1813,28 +1812,39 @@ do
         return data:unpack('b' .. length, (start / 8):floor() + 1, start % 8 + 1)
     end
 
+    local extend = function(base, ext, tag, tag_index)
+        local offset = #base
+        for index, field in ipairs(ext) do
+            base[offset + index] = {
+                ctype = field.ctype,
+                label = tag and ('%s %u %s'):format(tag, tag_index, field.label) or field.label,
+                fn = field.fn,
+            }
+        end
+    end
+
     -- All values here are in bits
     local add_effect_offset = 85
     local add_effect_size = 37
     local spike_effect_size = 34
     local add_action = function(data, pos)
-        local action = L{}
-        action:extend(types.action_base)
+        local action = {}
+        extend(action, types.action_base)
 
-        action:extend(types.add_effect_base)
+        extend(action, types.add_effect_base)
         pos = pos + add_effect_offset
         local has_add_effect = extract(data, pos, 1) == 1
         pos = pos + 1
         if has_add_effect then
-            action:extend(types.add_effect_body)
+            extend(action, types.add_effect_body)
             pos = pos + add_effect_size
         end
 
-        action:extend(types.spike_effect_base)
+        extend(action, types.spike_effect_base)
         local has_spike_effect = extract(data, pos, 1) == 1
         pos = pos + 1
         if has_spike_effect then
-            action:extend(types.spike_effect_body)
+            extend(action, types.spike_effect_body)
             pos = pos + spike_effect_size
         end
 
@@ -1844,7 +1854,7 @@ do
     local action_count_offset = 32;
     local add_target = function(data, pos)
         local target = {}
-        target:extend(types.target_base:copy())
+        extend(target, types.target_base)
 
         pos = pos + action_count_offset
         local action_count = extract(data, pos, 4)
@@ -1853,11 +1863,7 @@ do
             local action
             action, pos = add_action(data, pos)
 
-            action = action:copy():map(function(field)
-                field.label = ('Action %u %s'):format(i, field.label)
-                return field
-            end)
-            target:extend(action)
+            extend(target, action, 'Action', i)
         end
 
         return target, pos
@@ -1866,18 +1872,15 @@ do
     local target_count_offset = 72
     local first_target_offset = 150
     fields.incoming[0x028] = function(data)
-        local result = types.base:copy()
+        local result = {}
+        extend(result, types.base)
         local target_count = extract(data, target_count_offset, 10)
         local pos = first_target_offset
         for i = 1, target_count do
             local target
             target, pos = add_target(data, pos)
 
-            target = target:copy():map(function(field)
-                field.label = ('Target %u %s'):format(i, field.label)
-                return field
-            end)
-            result:extend(target)
+            extend(result, target, 'Target', i)
         end
 
         return result
@@ -1901,7 +1904,7 @@ enums.action_in = {
     [15] = 'Job Ability RUN',
 }
 
-func.incoming[0x028].base = L{
+func.incoming[0x028].base = {
     {ctype='unsigned char',     label='Size'},                                  -- 04
     {ctype='unsigned int',      label='Actor',              fn=id},             -- 05
     {ctype='bit[10]',           label='Target Count'},                          -- 09:0
@@ -1911,12 +1914,12 @@ func.incoming[0x028].base = L{
     {ctype='bit[32]',           label='Recast'},                                -- 10:6
 }
 
-func.incoming[0x028].target_base = L{
+func.incoming[0x028].target_base = {
     {ctype='bit[32]',           label='ID',                 fn=id},             -- 00:0
     {ctype='bit[4]',            label='Action Count'},                          -- 04:0
 }
 
-func.incoming[0x028].action_base = L{
+func.incoming[0x028].action_base = {
     {ctype='bit[5]',            label='Reaction'},                              -- 00:0
     {ctype='bit[12]',           label='Animation'},                             -- 00:5
     {ctype='bit[4]',            label='Effect'},                                -- 02:1   Particle effects: bit 1 finishing blow, bit 2 critical hit, bit 3 hit not connected, bit 4 effect follow up (I have only seen in jishnu's radiance)
@@ -1927,22 +1930,22 @@ func.incoming[0x028].action_base = L{
     {ctype='bit[31]',           label='_unknown'},                              -- 07:4   Message Modifier: Cover=0x01 Resist!=0x02 Magic Burst=0x03 Immunobreak=0x04 Critical Hit=0x05
 }
 
-func.incoming[0x028].add_effect_base = L{
+func.incoming[0x028].add_effect_base = {
     {ctype='boolbit',           label='Has Added Effect'},                      -- 00:0
 }
 
-func.incoming[0x028].add_effect_body = L{
+func.incoming[0x028].add_effect_body = {
     {ctype='bit[6]',            label='Added Effect Animation'},                -- 00:0
     {ctype='bit[4]',            label='Added Effect Effect'},                   -- 00:6
     {ctype='bit[17]',           label='Added Effect Param'},                    -- 01:2
     {ctype='bit[10]',           label='Added Effect Message'},                  -- 04:1
 }
 
-func.incoming[0x028].spike_effect_base = L{
+func.incoming[0x028].spike_effect_base = {
     {ctype='boolbit',           label='Has Spike Effect'},                      -- 00:0
 }
 
-func.incoming[0x028].spike_effect_body = L{
+func.incoming[0x028].spike_effect_body = {
     {ctype='bit[6]',            label='Spike Effect Animation'},                -- 00:0
     {ctype='bit[4]',            label='Spike Effect Effect'},                   -- 00:6
     {ctype='bit[14]',           label='Spike Effect Param'},                    -- 01:2
@@ -2505,11 +2508,13 @@ fields.incoming[0x047] = {
 -- Delivery Item
 func.incoming[0x04B] = {}
 do
-    local full = S{0x01, 0x04, 0x06, 0x08, 0x0A} -- This might not catch all packets with 'slot-info' (extra 68 bytes)
     local types = func.incoming[0x04B]
 
     fields.incoming[0x04B] = function(data, type)
-        return full:contains(type or data:byte(5)) and types.slot or types.base
+        type = type or data:byte(5)
+        -- This might not catch all packets with 'slot-info' (extra 68 bytes)
+        local slot = type == 0x01 or type == 0x04 or type == 0x06 or type == 0x08 or type == 0x0A
+        return slot and types.slot or types.base
     end
 end
 
