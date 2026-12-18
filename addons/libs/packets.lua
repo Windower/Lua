@@ -135,9 +135,11 @@ do
             return bit_size(fields.ref, count) * (fields.count == '*' and count or fields.count)
         end
 
-        return fields:reduce(function(acc, field)
-            return acc + bit_size(field, count)
+        local bits = 0
+        for _, field in ipairs(fields)
+            bits = bits + bit_size(field, count)
         end, 0)
+        return bits
     end
 
     local parse
