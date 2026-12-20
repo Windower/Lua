@@ -144,12 +144,15 @@ do
         return fn(ts)
     end
 
+    local start_epoch = 1009810800
+    local epoch_diff = 0x100000000 / 60
+    local base_offset = start_epoch + ((os.time() - start_epoch) / epoch_diff):floor() * epoch_diff
     bufftime = function(ts)
-        return fn(1009810800 + (ts / 60) + 0x100000000 / 60 * 10) -- increment last number every 2.27 years
+        return fn(base_offset + (ts / 60)) -- increment last number every 2.27 years
     end
 end
 
-local time_ms = time .. function(val) return val/1000 end
+local time_ms = time .. function(val) return val / 1000 end
 
 local dir
 do
