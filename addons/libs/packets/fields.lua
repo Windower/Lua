@@ -148,7 +148,7 @@ do
     local epoch_diff = 0x100000000 / 60
     local base_offset = start_epoch + ((os.time() - start_epoch) / epoch_diff):floor() * epoch_diff
     bufftime = function(ts)
-        return fn(base_offset + (ts / 60)) -- increment last number every 2.27 years
+        return fn(base_offset + (ts / 60))
     end
 end
 
