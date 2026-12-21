@@ -396,7 +396,6 @@ end
 -- Converts a settings table to a XML representation.
 function settings_xml(meta)
     local lines = L{}
-    lines:append('<?xml version="1.1" ?>')
     lines:append('<settings>')
 
     local chars = (meta.original:keyset() - S{'global'}):sort()
