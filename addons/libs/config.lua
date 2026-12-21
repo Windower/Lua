@@ -90,6 +90,7 @@ function parse(settings)
     local meta = settings_map[settings]
 
     if meta.file.path:endswith('.json') then
+        print('warning: JSON support in config.lua is going away soon.\nIf you need to read JSON files, use json.read instead')
         parsed = json.read(meta.file)
 
     elseif meta.file.path:endswith('.xml') then
