@@ -12,7 +12,6 @@ require('strings')
 local table, set, list, string = _libs.tables, _libs.sets, _libs.lists, _libs.strings
 local xml = require('xml')
 local files = require('files')
-local json = require('json')
 
 local config = {}
 
@@ -89,19 +88,14 @@ function parse(settings)
     local err
     local meta = settings_map[settings]
 
-    if meta.file.path:endswith('.json') then
-        parsed = json.read(meta.file)
+    parsed, err = xml.read(meta.file)
 
-    elseif meta.file.path:endswith('.xml') then
-        parsed, err = xml.read(meta.file)
-
-        if not parsed then
-            error(err or 'XML error: Unknown error.')
-            return settings
-        end
-
-        parsed = settings_table(parsed, settings)
+    if not parsed then
+        error(err or 'XML error: Unknown error.')
+        return settings
     end
+
+    parsed = settings_table(parsed, settings)
 
     -- Determine all characters found in the settings file.
     meta.chars = parsed:keyset() - S{'global'}
