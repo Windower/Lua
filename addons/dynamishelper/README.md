@@ -1,4 +1,4 @@
-Authors: Krizz
+Authors: Krizz, Aragan
 
 Version: 1
 

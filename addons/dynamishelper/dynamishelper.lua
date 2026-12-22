@@ -30,15 +30,31 @@
 -- Lot currency
 
 _addon.name = 'DynamisHelper'
-_addon.author = 'Krizz, maintainer: Skyrant'
+_addon.author = 'Krizz, maintainer: Skyrant, updated by: Aragan'
 _addon.commands = {'DynamisHelper','dh'}
-_addon.version = '1.0.2.0'
+_addon.version = '1.0.3.0'
 
 require('strings')
 require('sets')
 config = require('config')
 res = require('resources')
-
+text = require('texts')
+-- THE BOXES THROUGH THE texts LIBRARY (2026-10-25): the old wtext.* calls drew nothing on this client; every other HUD here
+-- uses texts.new, so the same names now go through it.
+local boxes = {}
+local function tb(n)
+	boxes[n] = boxes[n] or text.new('', {pos = {x = 0, y = 0}, bg = {alpha = 200, red = 30, green = 30, blue = 30, visible = true},
+		text = {font = 'Arial', size = 12, red = 200, green = 200, blue = 200}})
+	return boxes[n]
+end
+wtext = {
+	create = function(n) tb(n) end,
+	set_bg_color = function() end, set_color = function() end, set_font = function() end, set_bg_visibility = function() end,
+	set_location = function(n, x, y) tb(n):pos(tonumber(x) or 0, tonumber(y) or 0) end,
+	set_visibility = function(n, v) if v then tb(n):show() else tb(n):hide() end end,
+	set_text = function(n, s) tb(n):text(s or '') end,
+	delete = function(n) if boxes[n] then boxes[n]:destroy(); boxes[n] = nil end end,
+}
 -- Variables
 staggers = T{}
 staggers['morning'] = T{}
@@ -206,34 +222,46 @@ goodzone = false
 timer = "off"
 tracker = "off"
 proc = "off"
-trposx = 1000
+trposx = 100
 trposy = 250
-pposx = 800
+pposx = 80
 pposy = 250
 
+function obtainedf()
+	obtained = ""
+ 	for i=1,#Currency do
+ 		if Currency[Currency[i]] ~= 0 then
+   			obtained = obtained..Currency[i]..': '..Currency[Currency[i]]..' \n '
+ 		end
+ 	end
+	if obtained == "" then
+		obtained = "No currency tracked yet"
+	end
+end
+
 settings = config.load()
-timer = settings['timer']
-tracker = settings['tracker']
-trposx = settings['trposx']
-trposy = settings['trposy']
-proc = settings['proc']
-pposx = settings['pposx']
-pposy = settings['pposy']
+timer = settings['timer'] or 'off'
+tracker = settings['tracker'] or 'off'
+trposx = settings['trposx'] or trposx
+trposy = settings['trposy'] or trposy
+proc = settings['proc'] or 'off'
+pposx = settings['pposx'] or pposx
+pposy = settings['pposy'] or pposy
 
 for i=1, #Currency do
      Currency[Currency[i]] = 0
 end
+obtainedf()
 
 windower.register_event('load', 'login', function()
-    if windower.ffxi.get_info().logged_in then
-        player = windower.ffxi.get_player().name
-        obtained = nil
-        initializebox()
-    end
+	if windower.ffxi.get_info().logged_in then
+		player = windower.ffxi.get_player().name
+		goodzone = ProcZones:contains(windower.ffxi.get_info().zone)   -- loaded inside Dynamis: the proc box works without a zone change
+		initializebox()
+	end
 end)
 
 windower.register_event('addon command',function (...)
---	 print('event_addon_command function')
 	local params = {...};
 	if #params < 1 then
 		return	end
@@ -247,60 +275,76 @@ windower.register_event('addon command',function (...)
    				--print(goodzone)
    				--print(ProcZones)
 			elseif params[1]:lower() == "timer" then
-   				if params[2]:lower() == "on" or params[2]:lower() == "off" then
-    				timer = params[2]
+	   			local arg = params[2] and params[2]:lower() or nil
+	   			if arg == "on" or arg == "off" then
+	    				timer = arg
 					print('Timer feature is '..timer)
-   				else print("Invalid timer option.")
-   			end
+	   			else
+	   				print("Invalid timer option.")
+	   			end
 		elseif params[1]:lower() == "tracker" then
-   			if params[2]:lower() == "on" then
-    			tracker = "on"
+	   			local arg = params[2] and params[2]:lower() or nil
+	   			if arg == "on" then
+	    			tracker = "on"
 				initializebox()
-				windower.text.set_visibility('dynamis_box',true)
-    			print('Tracker enabled')
-   			elseif params[2]:lower() == "off" then
-    			tracker = "off"
-    			windower.text.set_visibility('dynamis_box',false)
-    			print('Tracker disabled')
-   			elseif params[2]:lower() == "reset" then
+	    			print('Tracker enabled')
+	   			elseif arg == "off" then
+	    			tracker = "off"
+	    			wtext.set_visibility('dynamis_box',false)
+	    			print('Tracker disabled')
+	   			elseif arg == "reset" then
 				for i=1, #Currency do
-     				Currency[Currency[i]] = 0
-     			end
+      				Currency[Currency[i]] = 0
+      			end
+ 	      			obtainedf()
+      	 		initializebox()
+ 	      			print('Tracker reset')
+	   			elseif arg == "pos" then
+	    		local x = params[3] and tonumber(params[3]) or nil
+	    		local y = params[4] and tonumber(params[4]) or nil
+	    		if x and y then
+      			trposx, trposy = x, y
       			obtainedf()
-     	 		initializebox()
-      			print('Tracker reset')
-   			elseif params[2]:lower() == "pos" then
-    			if params[3] then
-     				trposx, trposy = tonumber(params[3]), tonumber(params[4])
-     				obtainedf()
-     				initializebox()
-    			else print("Invalid tracker option.")
-    			end
-    		end
+      			initializebox()
+	    		else
+	    			print("Invalid tracker option.")
+	    		end
+	    	else
+	    		print("Invalid tracker option.")
+	    	end
   		elseif params[1]:lower() == "ll" then
-   			if params[2]:lower() == "create" then
+	   			local arg = params[2] and params[2]:lower() or nil
+	   			if arg == "create" then
     			player = windower.ffxi.get_player()['name']
-    			io.open(windower.addon_path..'../../plugins/ll/dynamis-'..player..'.txt',"w"):write('if item is 1452, 1453, 1455, 1456, 1449, 1450 then lot'):close()
+    			local f = io.open(windower.addon_path..'../../plugins/ll/dynamis-'..player..'.txt',"w")   -- write() returns true in this Lua, not the file
+    			if f then f:write('if item is 1452, 1453, 1455, 1456, 1449, 1450 then lot'); f:close() end
     			windower.send_command('ll profile dynamis-'..player..'.txt')
-   			else print("Invalid light luggage option.")
+	   			else print("Invalid light luggage option.")
    			end
   	 elseif params[1]:lower() == "proc" then
-   			if params[2]:lower() == "on" then
-   				proc = params[2]
+	   			local arg = params[2] and params[2]:lower() or nil
+	   			if arg == "on" then
+	   				proc = arg
    				print('Proc feature enabled.')
-   			elseif params[2]:lower() == "off" then
-   		 		proc = params[2]
-    			windower.text.set_visibility('proc_box',false)
+	   			elseif arg == "off" then
+	   		 		proc = arg
+    			wtext.set_visibility('proc_box',false)
     			print('Proc feature disabled.')
-    		elseif params[2]:lower() == "pos" then
-   				pposx, pposy = tonumber(params[3]), tonumber(params[4])
-   				initializeproc()
+	   		elseif arg == "pos" then
+	   				local x = params[3] and tonumber(params[3]) or nil
+	   				local y = params[4] and tonumber(params[4]) or nil
+	   				if x and y then
+	   					pposx, pposy = x, y
+	   					initializeproc()
+	   				else
+	   					print("Invalid proc option.")
+	   				end
+	   			else
+	   				print("Invalid proc option.")
    			end
 		end
 	end
 end)
-
-
 windower.register_event('incoming text',function (original, new, color)
 --	print('event_incoming_text function')
 	if timer == 'on' then
@@ -337,42 +381,37 @@ windower.register_event('incoming text',function (original, new, color)
  	return new, color
 end)
 
-function obtainedf()
-	obtained = nil
- 	for i=1,#Currency do
- 		if Currency[Currency[i]] ~= 0 then
-  			if obtained == nil then
-  				obtained = " "
-  			end
-   			obtained = (obtained..Currency[i]..': '..Currency[Currency[i]]..' \n ')
- 		end
- 	end
-end
-
 windower.register_event('zone change', function(id)
 	goodzone = ProcZones:contains(id)
+	initializebox()
 	if not goodzone then
-		windower.text.set_visibility('proc_box', false)
+		wtext.set_visibility('proc_box', false)
 	end
 end)
 
 function initializebox()
-	if obtained ~= nil and tracker == "on" then
- 		windower.text.create('dynamis_box')
- 		windower.text.set_bg_color('dynamis_box',200,30,30,30)
- 		windower.text.set_color('dynamis_box',255,200,200,200)
-		windower.text.set_location('dynamis_box',trposx,trposy)
- 		windower.text.set_visibility('dynamis_box',true)
- 		windower.text.set_bg_visibility('dynamis_box',true)
- 		windower.text.set_font('dynamis_box','Arial',12)
- 		windower.text.set_text('dynamis_box',obtained);
+	if tracker == "on" and goodzone then
+ 		wtext.create('dynamis_box')
+ 		wtext.set_bg_color('dynamis_box',200,30,30,30)
+ 		wtext.set_color('dynamis_box',255,200,200,200)
+		wtext.set_location('dynamis_box',trposx,trposy)
+ 		wtext.set_visibility('dynamis_box',true)
+ 		wtext.set_bg_visibility('dynamis_box',true)
+ 		wtext.set_font('dynamis_box','Arial',12)
+ 		wtext.set_text('dynamis_box',obtained or "No currency tracked yet")
+ 	else
+ 		wtext.set_visibility('dynamis_box',false)
  	end
 end
 
 windower.register_event('target change', function(targ_id)
 	--goodzone = ProcZones:contains(windower.ffxi.get_info().zone)
 	if goodzone and proc == 'on' and targ_id ~= 0 then
-        mob = windower.ffxi.get_mob_by_index(targ_id)['name']
+        local mob_info = windower.ffxi.get_mob_by_index(targ_id)
+		if not mob_info or not mob_info.name then
+			return
+		end
+        mob = mob_info.name
         setproc()
  	end
 
@@ -383,12 +422,18 @@ end)
 function setproc()
 	current_proc = 'lolidk'
     local currenttime = windower.ffxi.get_info().time
+	if not mob then
+		return
+	end
  	if currenttime >= 0*60 and currenttime < 8*60 then
   		window = 'morning'
+  		window_range = '00:00 to 08:00'
  	elseif currenttime >= 8*60 and currenttime < 16*60 then
   		window = 'day'
+  		window_range = '08:00 to 16:00'
 	elseif currenttime >= 16*60 and currenttime <= 24*60 then
   		window = 'night'
+  		window_range = '16:00 to 24:00'
  	end
  	--figure out the stupid mob's proc
  	for i=1, #proctype do
@@ -410,22 +455,24 @@ end
 
 function initializeproc()
 --		print('initializeproc function')
-		windower.text.create('proc_box')
-	 	windower.text.set_bg_color('proc_box',200,30,30,30)
-	 	windower.text.set_color('proc_box',255,200,200,200)
-	 	windower.text.set_location('proc_box',pposx,pposy)
+		wtext.create('proc_box')
+	 	wtext.set_bg_color('proc_box',200,30,30,30)
+	 	wtext.set_color('proc_box',255,200,200,200)
+	 	wtext.set_location('proc_box',pposx,pposy)
 	 	if proc == 'on' then
-	 	 	windower.text.set_visibility('proc_box', true)
+	 	 	wtext.set_visibility('proc_box', true)
 	 	end
-	 	windower.text.set_bg_visibility('proc_box',1)
-	 	windower.text.set_font('proc_box','Arial',12)
-	 	windower.text.set_text('proc_box',' Current proc for \n '..mob..'\n is '..current_proc);
+	 	wtext.set_bg_visibility('proc_box',1)
+	 	wtext.set_font('proc_box','Arial',12)
+		local mob_name = mob or 'Unknown target'
+		local proc_text = current_proc or 'Unavailable'
+	 	wtext.set_text('proc_box',' Current proc for \n '..mob_name..'\n is '..proc_text..'\n '..(window_range or ''));
 	 	if proc == "off" then
-	 		windower.text.set_visibility('proc_box', false)
+	 		wtext.set_visibility('proc_box', false)
 	 	end
 end
 
 windower.register_event('unload',function ()
- 	windower.text.delete('dynamis_box')
- 	windower.text.delete('proc_box')
+ 	wtext.delete('dynamis_box')
+ 	wtext.delete('proc_box')
 end)
