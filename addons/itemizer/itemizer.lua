@@ -1,6 +1,6 @@
 _addon.name = 'Itemizer'
 _addon.author = 'Ihina'
-_addon.version = '3.3.2.1'
+_addon.version = '3.3.2.2'
 _addon.command = 'itemizer'
 
 require('luau')
