@@ -37,17 +37,14 @@ defaults.UseUniversalTools.Yain        = false
 
 settings = config.load(defaults)
 
+local japanese = windower.ffxi.get_info().language == 'Japanese'
+
 res.bags:map(function(bag)
     if not bag.ja then
         bag.ja = bag.jp
     end
     bag.ja = windower.to_shift_jis(bag.ja)
     return bag
-end)
-res.items:map(function(item)
-    item.ja = windower.to_shift_jis(item.ja)
-    item.jal = windower.to_shift_jis(item.jal)
-    return item
 end)
 bag_name_to_id = T{}
 all_bags_api = T{}
@@ -177,13 +174,22 @@ local function validate_bag(bag_name, purpose)
 end
 
 windower.register_event('unhandled command', function(command, ...)
-    local args = L{...}:map(string.lower-{string.encoding.shift_jis})
+    local args = L{...}
+    if japanese then
+        -- Split on full-width spaces (0x8140) as well, because Windower only splits on regular ones
+        args = args:concat('\129\64'):split('\129\64', string.encoding.shift_jis):filter(-functions.equals(''))
+    end
+    args = args:map(string.lower-{string.encoding.shift_jis})
     if handled_commands:contains(command) then
         local count
         if command:endswith('s') then
             command = command:sub(1, -2)
         else
             local last = args:last()
+            if japanese then
+                -- Accept full-width digits (U+FF10 to U+FF19) as a count, because Japanese input methods produce them
+                last = windower.from_shift_jis(last or ''):gsub('\239\188([\144-\153])', function(c) return string.char(c:byte() - 96) end)
+            end
             if last == 'all' then
                 args:remove()
             elseif not last:find('[^0-9]') then
@@ -228,7 +234,14 @@ windower.register_event('unhandled command', function(command, ...)
 
         local item_name = args:concat(' ')
 
-        local item_ids = (S(res.items:name(windower.wc_match-{item_name})) + S(res.items:name_log(windower.wc_match-{item_name}))):map(table.get-{'id'})
+        -- Match in UTF-8, because the second byte of some Shift-JIS characters is a pattern token (e.g. | in ポ)
+        local pattern = windower.from_shift_jis(item_name)
+        -- Some Japanese names contain a full-width space, and scripts on other clients can send names already in UTF-8
+        local alternative = japanese and pattern:gsub(' ', '　') or item_name
+        if alternative ~= pattern then
+            pattern = pattern .. '|' .. alternative
+        end
+        local item_ids = (S(res.items:name(windower.wc_match-{pattern})) + S(res.items:name_log(windower.wc_match-{pattern}))):map(table.get-{'id'})
         if item_ids:length() == 0 then
             error(windower.from_shift_jis('Unknown item: %s':format(item_name)))
             return
@@ -335,7 +348,7 @@ collect_item = function(id, items)
         -- Add currently processing ID to set of active IDs
         active:add(id)
     else
-        error(windower.from_shift_jis('Item "%s" not found in any accessible bags':format(res.items[id].name)))
+        error('Item "%s" not found in any accessible bags':format(res.items[id].name))
     end
 
     return match ~= nil
@@ -410,10 +423,14 @@ windower.register_event('outgoing text', function()
                 end
             end
 
-            local parsed_text = item_count and text:match(' (.+) (%d+)$') or text:match(' (.+)')
-            local mid_name = parsed_text:match('"(.+)"') or parsed_text:match('\'(.+)\'') or parsed_text:match('(.+) ')
-            local full_name = parsed_text:match('(.+)')
-            local id = item_names:find(string.imatch-{mid_name}) or item_names:find(string.imatch-{full_name})
+            local find_id = function(text)
+                local parsed_text = item_count and text:match(' (.+) (%d+)$') or text:match(' (.+)')
+                local mid_name = parsed_text:match('"(.+)"') or parsed_text:match('\'(.+)\'')
+                local unquoted_name = parsed_text:match('(.+) ')
+                local full_name = parsed_text:match('(.+)')
+                return item_names:find(functions.equals(full_name) .. string.lower) or item_names:find(functions.equals(mid_name) .. string.lower) or item_names:find(functions.equals(unquoted_name) .. string.lower)
+            end
+            local id = find_id(text:lower()) or find_id(windower.from_shift_jis(text):lower())
             if id then
                 if not inventory_items:contains(id) and not wardrobe_items:contains(id) then
                     return reschedule(text, {id}, items)
