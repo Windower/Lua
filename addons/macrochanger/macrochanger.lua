@@ -26,143 +26,170 @@
 
 _addon.name = 'MacroChanger'
 _addon.author = 'Banggugyangu'
-_addon.version = '1.0.0.1'
+_addon.version = '1.1.0.0'
 _addon.commands = {'mc','macrochanger'}
 
-require('strings')
 require('logger')
 
-windower.register_event('load', function()
-    globaldisable = 0
-        macros = {
-            WAR = {Book = '', Page = ''},
-            MNK = {Book = '', Page = ''},
-            WHM = {Book = '', Page = ''},
-            BLM = {Book = '', Page = ''},
-            RDM = {Book = '', Page = ''},
-            THF = {Book = '', Page = ''},
-            PLD = {Book = '', Page = ''},
-            DRK = {Book = '', Page = ''},
-            BST = {Book = '', Page = ''},
-            BRD = {Book = '', Page = ''},
-            RNG = {Book = '', Page = ''},
-            SAM = {Book = '', Page = ''},
-            NIN = {Book = '', Page = ''},
-            DRG = {Book = '', Page = ''},
-            SMN = {Book = '', Page = ''},
-            BLU = {Book = '', Page = ''},
-            COR = {Book = '', Page = ''},
-            PUP = {Book = '', Page = ''},
-            DNC = {Book = '', Page = ''},
-            SCH = {Book = '', Page = ''},
-            GEO = {Book = '', Page = ''},
-            RUN = {Book = '', Page = ''},
-            }
-    options_load()
-end)
+-- Main job selects the book. Each column below is a set in that book.
+-- Enter a subjob abbreviation between the quotes, leaving unused sets empty.
+-- Example only: BLM = {'WHM', 'RDM', '', '', '', '', '', '', '', ''},
+-- Unassigned combinations and players without a subjob use the main job's Page.
+-- For local overrides, append lines like BLM/WHM Page: 1 to data/settings.txt.
+-- These settings take precedence over the table and survive Lua updates.
+local subjobs = {
+    --     1   2   3   4   5   6   7   8   9  10
+    WAR = {'', '', '', '', '', '', '', '', '', ''},
+    MNK = {'', '', '', '', '', '', '', '', '', ''},
+    WHM = {'', '', '', '', '', '', '', '', '', ''},
+    BLM = {'', '', '', '', '', '', '', '', '', ''},
+    RDM = {'', '', '', '', '', '', '', '', '', ''},
+    THF = {'', '', '', '', '', '', '', '', '', ''},
+    PLD = {'', '', '', '', '', '', '', '', '', ''},
+    DRK = {'', '', '', '', '', '', '', '', '', ''},
+    BST = {'', '', '', '', '', '', '', '', '', ''},
+    BRD = {'', '', '', '', '', '', '', '', '', ''},
+    RNG = {'', '', '', '', '', '', '', '', '', ''},
+    SAM = {'', '', '', '', '', '', '', '', '', ''},
+    NIN = {'', '', '', '', '', '', '', '', '', ''},
+    DRG = {'', '', '', '', '', '', '', '', '', ''},
+    SMN = {'', '', '', '', '', '', '', '', '', ''},
+    BLU = {'', '', '', '', '', '', '', '', '', ''},
+    COR = {'', '', '', '', '', '', '', '', '', ''},
+    PUP = {'', '', '', '', '', '', '', '', '', ''},
+    DNC = {'', '', '', '', '', '', '', '', '', ''},
+    SCH = {'', '', '', '', '', '', '', '', '', ''},
+    GEO = {'', '', '', '', '', '', '', '', '', ''},
+    RUN = {'', '', '', '', '', '', '', '', '', ''},
+}
 
-function options_load()
-    local f = io.open(windower.addon_path..'data/settings.txt', "r")
-    if f == nil then
-        local g = io.open(windower.addon_path..'data/settings.txt', "w")
+-- In FFXI job ID order. These are also the default book numbers.
+local jobs = {
+    'WAR', 'MNK', 'WHM', 'BLM', 'RDM', 'THF', 'PLD', 'DRK', 'BST', 'BRD', 'RNG',
+    'SAM', 'NIN', 'DRG', 'SMN', 'BLU', 'COR', 'PUP', 'DNC', 'SCH', 'GEO', 'RUN',
+}
+local macros = {}
+local disabled = false
+local revision = 0
+local settings = windower.addon_path .. 'data/settings.txt'
+
+local function set_page(main, sub, value)
+    local page = tonumber(value)
+    if not macros[main] or not macros[sub] or not page or page % 1 ~= 0 or page < 1 or page > 10 then
+        notice('Invalid subjob assignment: ' .. main .. '/' .. sub .. ' Page: ' .. tostring(value))
+        return
+    end
+    macros[main].pages[sub] = page
+end
+
+local function read_setting(line)
+    -- Keep the original single spaces and colon. Do not rewrite existing files.
+    local key, field, value = line:upper():match('^([A-Z/]+) ([A-Z]+):? (%S+)%s*$')
+    if not key then return end
+    if key == 'DISABLE' and field == 'ALL' then
+        disabled = value == '1'
+        return
+    end
+    local main, sub = key:match('^(%u%u%u)/(%u%u%u)$')
+    if main and field == 'PAGE' then
+        set_page(main, sub, value)
+    elseif macros[key] and (field == 'BOOK' or field == 'PAGE') then
+        local n = tonumber(value)
+        if value == 'DISABLED' or (n and n > 0 and n % 1 == 0 and (field == 'BOOK' or n <= 10)) then
+            macros[key][field] = value
+        else
+            notice('Invalid MacroChanger setting: ' .. line)
+        end
+    end
+end
+
+windower.register_event('load', function()
+    for id, job in ipairs(jobs) do
+        macros[job] = {BOOK = tostring(id), PAGE = '1', pages = {}}
+    end
+    for main, row in pairs(subjobs) do
+        for page, sub in ipairs(row) do
+            if sub ~= '' then set_page(main, sub:upper(), page) end
+        end
+    end
+
+    local f = io.open(settings, 'r')
+    if not f then
+        local g = io.open(settings, 'w')
+        if not g then
+            notice('Cannot create data/settings.txt. Using built-in defaults.')
+            return
+        end
         g:write('Release Date: 9:00 PM, 4-01-13\46\n')
         g:write('Author Comment: This document is whitespace sensitive, which means that you need the same number of spaces between things as exist in this initial settings file\46\n')
         g:write('Author Comment: It looks at the first two words separated by spaces and then takes anything as the value in question if the first two words are relevant\46\n')
         g:write('Author Comment: If you ever mess it up so that it does not work, you can just delete it and MacroChanger will regenerate it upon reload\46\n')
-        g:write('Author Comment: For the output customization lines, simply place the book and page number that you would like to change to upon a job change.\46\n')
-        g:write('Author Comment: If 2 jobs share a book, you can place the same book number for each job, then put their individual pages.\46\n')
-        g:write('Author Comment: Example:    BLM and SCH both use Macro Book 2:    BLM uses page 3. SCH uses page 1.\46\n')
-        g:write('Author Comment: Put BLM Book: 2,    BLM Page: 3,    SCH Book: 2,    SCH Page: 1.\46\n')
-        g:write('Author Comment: If you wish to disable auto-macro Changing for a specific job, type "disabled" instead of a book number.    (e.g. BLM Book: disabled)\n')
-        g:write('Author Comment: The design of the settings file is credited to Byrthnoth as well as the creation of the settings file.\n\n\n')
-        g:write('File Settings: Fill in below\n')
-        g:write('Disable All: 0\n')
-        g:write('WAR Book: 1\nWAR Page: 1\nMNK Book: 2\nMNK Page: 1\nWHM Book: 3\nWHM Page: 1\nBLM Book: 4\nBLM Page: 1\nRDM Book: 5\nRDM Page: 1\nTHF Book: 6\nTHF Page: 1\n')
-        g:write('PLD Book: 7\nPLD Page: 1\nDRK Book: 8\nDRK Page: 1\nBST Book: 9\nBST Page: 1\nBRD Book: 10\nBRD Page: 1\nRNG Book: 11\nRNG Page: 1\nSAM Book: 12\nSAM Page: 1\n')
-        g:write('NIN Book: 13\nNIN Page: 1\nDRG Book: 14\nDRG Page: 1\nSMN Book: 15\nSMN Page: 1\nBLU Book: 16\nBLU Page: 1\nCOR Book: 17\nCOR Page: 1\nPUP Book: 18\nPUP Page: 1\n')
-        g:write('DNC Book: 19\nDNC Page: 1\nSCH Book: 20\nSCH Page: 1\nGEO Book: 20\nGEO Page: 1\nRUN Book: 20\nRUN Page: 1\n')
+        g:write('Author Comment: Book selects the main job book. Page is the fallback set.\n')
+        g:write('Author Comment: Optional example only: BLM/WHM Page: 1\n')
+        g:write('Author Comment: Use disabled instead of the main job book or page to disable switching.\n')
+        g:write('Author Comment: Settings file design credited to Byrthnoth.\n\n')
+        g:write('File Settings: Fill in below\nDisable All: 0\n')
+        for id, job in ipairs(jobs) do
+            g:write(job .. ' Book: ' .. id .. '\n' .. job .. ' Page: 1\n')
+        end
         g:close()
-        DisableAll = 0
-            macros = {
-                WAR = {Book = '1', Page = '1'},
-                MNK = {Book = '2', Page = '1'},
-                WHM = {Book = '3', Page = '1'},
-                BLM = {Book = '4', Page = '1'},
-                RDM = {Book = '5', Page = '1'},
-                THF = {Book = '6', Page = '1'},
-                PLD = {Book = '7', Page = '1'},
-                DRK = {Book = '8', Page = '1'},
-                BST = {Book = '9', Page = '1'},
-                BRD = {Book = '10', Page = '1'},
-                RNG = {Book = '11', Page = '1'},
-                SAM = {Book = '12', Page = '1'},
-                NIN = {Book = '13', Page = '1'},
-                DRG = {Book = '14', Page = '1'},
-                SMN = {Book = '15', Page = '1'},
-                BLU = {Book = '16', Page = '1'},
-                COR = {Book = '17', Page = '1'},
-                PUP = {Book = '18', Page = '1'},
-                DNC = {Book = '19', Page = '1'},
-                SCH = {Book = '20', Page = '1'},
-                GEO = {Book = '20', Page = '1'},
-                RUN = {Book = '20', Page = '1'},
-                }
-        print('Default settings file created')
-        notice('MacroChanger created a settings file and loaded!')
-    else
-        f:close()
-        for curline in io.lines(windower.addon_path..'data/settings.txt') do
-            local splat = curline:gsub(':',''):split(' ')
-            local cmd = ''
-            if splat[1] and macros[splat[1]:upper()] and splat[2] ~=nil and (splat[2]:lower() == 'book' or splat[2]:lower() == 'page') and splat[3] then
-                macros[splat[1]:upper()][splat[2]:ucfirst()] = splat[3] -- Instead of a number, this can also be 'disabled'
-            elseif splat[1] and splat[2] and (splat[1]..' '..splat[2]) == 'disable all' and tonumber(splat[3]) then
-                globaldisable = tonumber(splat[3])
-            end
-        end
-        notice('MacroChanger read from a settings file and loaded!')
+        notice('Default MacroChanger settings created.')
+        return
     end
-end
+    for line in f:lines() do read_setting(line) end
+    f:close()
 
-windower.register_event('job change',function ()
--- Could use the job ID passed into this function, but the addon would have to include the resources library
-    local job = windower.ffxi.get_player().main_job
-    local book = ''
-    local page = ''
-    if globaldisable == 0 then
-        if job and macros[job] then
-            book = macros[job].Book
-            page = macros[job].Page
+    -- The live repository ships a sample with three swapped/shared books.
+    -- Only normalize known stock layouts, never write back to the user's file.
+    local sample = macros.BLM.BOOK == '20' and macros.SCH.BOOK == '20' and (
+        (macros.GEO.BOOK == '5' and macros.RUN.BOOK == '4') or
+        (macros.GEO.BOOK == '21' and macros.RUN.BOOK == '22'))
+    local legacy = macros.BLM.BOOK == '4' and macros.GEO.BOOK == '20' and macros.RUN.BOOK == '20'
+    for id, job in ipairs(jobs) do
+        if job ~= 'BLM' and job ~= 'GEO' and job ~= 'RUN' and macros[job].BOOK ~= tostring(id) then
+            sample, legacy = false, false
+            break
         end
-        if ((book == 'disabled') or (page == 'disabled')) then
-            notice('Auto Macro Switching Disabled for ' .. job ..'.')
-        else
-            log('Job changed to ' .. job .. ' - switched to Book: ' .. book .. ' and Page: ' .. page)
-            windower.chat.input('/macro book ' .. book)
-            coroutine.sleep(1.2)
-            windower.chat.input('/macro set ' .. page)
-        end
-    elseif globaldisable == 1 then
-        notice('Auto Macro Switching Disabled for All Jobs.')
+    end
+    if sample or legacy then
+        macros.BLM.BOOK, macros.GEO.BOOK, macros.RUN.BOOK = '4', '21', '22'
+        notice('Using personal book defaults for BLM (4), GEO (21) and RUN (22).')
     end
 end)
 
-windower.register_event('addon command', function(...)
-    local args = {...}
-    local mjob = windower.ffxi.get_player().main_job
-    if args[1] == 'disableall' then
-        if args[2] == 'on' then
-            globaldisable = 1
-            notice('All automated macro switching disabled.')
-        elseif args[2] == 'off' then
-            globaldisable = 0
-            notice('Automated macro switching enabled.')
-        end
-    elseif args[1]:lower() == 'help' then
-        log('MacroChanger Commands:')
-        log('disableall [on|off]')
-        log('    on - Disables all automated macro switching')
-        log('    off - Enables all automated macro switching not disabled individually')
-        log('Resets to what is stored in settings upon unloading of addon.    To Permanently change, please change the option in the settings file.')
+local function switch(main, sub)
+    revision = revision + 1
+    local current = revision
+    local config = macros[main]
+    if not config or disabled or config.BOOK == 'DISABLED' or config.PAGE == 'DISABLED' then return end
+    local page = config.pages[sub] or config.PAGE
+    windower.chat.input('/macro book ' .. config.BOOK)
+    coroutine.sleep(1.2)
+    -- A second job change may have superseded this one during the book switch.
+    if current ~= revision or disabled then return end
+    windower.chat.input('/macro set ' .. page)
+    log(main .. '/' .. (sub or '---') .. ' - Book: ' .. config.BOOK .. ' Page: ' .. page)
+end
+
+windower.register_event('job change', function(main_id, _, sub_id)
+    local player = windower.ffxi.get_player()
+    local main = jobs[main_id] or (player and player.main_job)
+    local sub = jobs[sub_id]
+    if sub_id == nil and player then sub = player.sub_job end
+    switch(main, sub)
+end)
+
+windower.register_event('addon command', function(command, option)
+    command = (command or 'help'):lower()
+    if command == 'disableall' and (option == 'on' or option == 'off') then
+        disabled = option == 'on'
+        revision = revision + 1
+        notice(disabled and 'All automated macro switching disabled.' or 'Automated macro switching enabled.')
+    elseif command == 'apply' then
+        local player = windower.ffxi.get_player()
+        if player then switch(player.main_job, player.sub_job) end
+    else
+        log('MacroChanger: //mc apply | //mc disableall on | //mc disableall off')
+        log('Optional data/settings.txt format: BLM/WHM Page: 1 (sets 1-10). Reload after editing.')
     end
 end)
