@@ -33,34 +33,34 @@ require('logger')
 
 -- Main job selects the book. Each column below is a set in that book.
 -- Enter a subjob abbreviation between the quotes, leaving unused sets empty.
--- Example only: BLM = {'WHM', 'RDM', '', '', '', '', '', '', '', ''},
+-- For example, BLM/RDM selects set 1 and BLM/WHM selects set 2.
 -- Unassigned combinations and players without a subjob use the main job's Page.
--- For local overrides, append lines like BLM/WHM Page: 1 to data/settings.txt.
+-- For local overrides, append lines like BLM/WHM Page: 2 to data/settings.txt.
 -- These settings take precedence over the table and survive Lua updates.
 local subjobs = {
-    --     1   2   3   4   5   6   7   8   9  10
-    WAR = {'', '', '', '', '', '', '', '', '', ''},
-    MNK = {'', '', '', '', '', '', '', '', '', ''},
-    WHM = {'', '', '', '', '', '', '', '', '', ''},
-    BLM = {'', '', '', '', '', '', '', '', '', ''},
-    RDM = {'', '', '', '', '', '', '', '', '', ''},
-    THF = {'', '', '', '', '', '', '', '', '', ''},
-    PLD = {'', '', '', '', '', '', '', '', '', ''},
-    DRK = {'', '', '', '', '', '', '', '', '', ''},
-    BST = {'', '', '', '', '', '', '', '', '', ''},
-    BRD = {'', '', '', '', '', '', '', '', '', ''},
-    RNG = {'', '', '', '', '', '', '', '', '', ''},
-    SAM = {'', '', '', '', '', '', '', '', '', ''},
-    NIN = {'', '', '', '', '', '', '', '', '', ''},
-    DRG = {'', '', '', '', '', '', '', '', '', ''},
-    SMN = {'', '', '', '', '', '', '', '', '', ''},
-    BLU = {'', '', '', '', '', '', '', '', '', ''},
-    COR = {'', '', '', '', '', '', '', '', '', ''},
-    PUP = {'', '', '', '', '', '', '', '', '', ''},
-    DNC = {'', '', '', '', '', '', '', '', '', ''},
-    SCH = {'', '', '', '', '', '', '', '', '', ''},
-    GEO = {'', '', '', '', '', '', '', '', '', ''},
-    RUN = {'', '', '', '', '', '', '', '', '', ''},
+    --      1      2      3      4      5      6      7      8      9      10
+    WAR = {'MNK', 'THF', 'NIN', 'DNC', 'SAM', 'DRK', 'DRG',    '',    '',    ''},
+    MNK = {'DRG', 'WAR', 'DNC', 'RUN', 'NIN', 'DRK',    '',    '',    '',    ''},
+    WHM = {'SCH', 'RDM', 'BLM', 'SMN', 'NIN', 'DNC',    '',    '',    '',    ''},
+    BLM = {'RDM', 'WHM', 'SCH', 'NIN',    '',    '',    '',    '',    '',    ''},
+    RDM = {'SCH', 'BLM', 'WHM', 'BLU', 'NIN', 'DNC', 'DRK',    '', 'WAR', 'THF'},
+    THF = {'WAR', 'DRK', 'NIN', 'DRG', 'DNC', 'RUN',    '',    '',    '',    ''},
+    PLD = {'WAR', 'BLU', 'DRK', 'RUN', 'NIN',    '',    '',    '',    '',    ''},
+    DRK = {'WAR', 'SAM', 'THF', 'DRG', 'NIN', 'DNC', 'RDM', 'SCH', 'RUN',    ''},
+    BST = {'DNC', 'NIN', 'DRK', 'WAR', 'SAM', 'DRG', 'WHM', 'RDM', 'SCH', 'COR'},
+    BRD = {'WHM', 'SCH', 'DNC', 'NIN', 'WAR', 'COR',    '',    '',    '',    ''},
+    RNG = {'COR', 'NIN', 'WAR', 'SAM', 'DRG', 'DRK',    '',    '',    '',    ''},
+    SAM = {'WAR', 'DRG', 'DRK', 'NIN', 'RUN', 'DNC',    '',    '',    '',    ''},
+    NIN = {'WAR', 'DRG', 'RUN', 'DNC', 'DRK', 'THF',    '',    '',    '',    ''},
+    DRG = {'SAM', 'WAR', 'NIN', 'BLU',    '',    '',    '',    '',    '',    ''},
+    SMN = {'WHM', 'SCH', 'RDM', 'BLM',    '',    '',    '',    '',    '',    ''},
+    BLU = {'WAR', 'DRG', 'THF', 'DNC', 'RDM', 'RUN', 'NIN',    '',    '',    ''},
+    COR = {'DNC', 'NIN', 'WAR', 'RNG', 'BRD', 'SCH', 'DRG', 'DRK',    '',    ''},
+    PUP = {'WAR', 'RUN', 'NIN', 'DNC', 'WHM', 'SCH', 'THF',    '',    '',    ''},
+    DNC = {'WAR', 'DRG', 'DRK', 'SAM', 'NIN', 'RUN', 'THF',    '',    '',    ''},
+    SCH = {'WHM', 'RDM', 'BLM', 'SMN', 'BLU',    '',    '',    '',    '',    ''},
+    GEO = {'RDM', 'BLM', 'SCH', 'WHM', 'NIN', 'DNC',    '',    '',    '',    ''},
+    RUN = {'BLU', 'DRK', 'SAM', 'NIN', 'WAR',    '',    '',    '',    '',    ''},
 }
 
 -- In FFXI job ID order. These are also the default book numbers.
@@ -125,7 +125,7 @@ windower.register_event('load', function()
         g:write('Author Comment: It looks at the first two words separated by spaces and then takes anything as the value in question if the first two words are relevant\46\n')
         g:write('Author Comment: If you ever mess it up so that it does not work, you can just delete it and MacroChanger will regenerate it upon reload\46\n')
         g:write('Author Comment: Book selects the main job book. Page is the fallback set.\n')
-        g:write('Author Comment: Optional example only: BLM/WHM Page: 1\n')
+        g:write('Author Comment: Optional example only: BLM/WHM Page: 2\n')
         g:write('Author Comment: Use disabled instead of the main job book or page to disable switching.\n')
         g:write('Author Comment: Settings file design credited to Byrthnoth.\n\n')
         g:write('File Settings: Fill in below\nDisable All: 0\n')
@@ -190,6 +190,6 @@ windower.register_event('addon command', function(command, option)
         if player then switch(player.main_job, player.sub_job) end
     else
         log('MacroChanger: //mc apply | //mc disableall on | //mc disableall off')
-        log('Optional data/settings.txt format: BLM/WHM Page: 1 (sets 1-10). Reload after editing.')
+        log('Optional data/settings.txt format: BLM/WHM Page: 2 (sets 1-10). Reload after editing.')
     end
 end)
