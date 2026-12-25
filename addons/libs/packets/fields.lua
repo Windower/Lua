@@ -2417,11 +2417,6 @@ func.incoming[0x044].base = {
     {ctype='unsigned short',    label='_unknown1'},                             -- 06
 }
 
--- BLU
-func.incoming[0x044][0x10] = L{
-    {ctype='unsigned char[20]',     label='Slot',     fn=add+{512}},            -- 08 Spell ids shifted down by 512 (0x200)
-}
-
 -- COR
 func.incoming[0x044][0x11] = {
     {ctype='data[4]',           label='Available Rolls'},                       -- 08 bitfield of available Phantom Rolls
@@ -3245,6 +3240,17 @@ func.incoming[0x063][0x05] = {
     {ctype='unsigned short',    label='_unknown2'},                             -- 08   Lowest bit of this might indicate JP availability
     {ctype='unsigned short',    label='_unknown3'},                             -- 0A
     {ref=types.job_point_info,  res={'jobs', 0x00},         count=24},          -- 0C
+}
+
+func.incoming[0x063][0x06] = {
+    {ctype='data[2]',			label='_unknown1'},								-- 
+    {ctype='data[16]',			label='Homepoints'},							-- 08
+    {ctype='data[16]',			label='Survival Guides'},						-- 18
+    {ctype='data[16]',			label='Adoulin Waypoints'},						-- 28
+    {ctype='data[4]',			label='Telepoints'},							-- 38
+    {ctype='data[4]',			label='WoTG Unlocks'},							-- 3C 0-9 bits are maws, 14-16 are lycopodium
+    {ctype='data[4]',			label='Eschan Portals'},						-- 40 Zi'Tah > Ru'Aun > Reisenjima
+    {ctype='data[4]',			label='_unknown2'},								-- 44
 }
 
 func.incoming[0x063][0x09] = {
