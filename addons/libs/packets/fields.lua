@@ -3244,13 +3244,13 @@ func.incoming[0x063][0x05] = {
 
 func.incoming[0x063][0x06] = {
     {ctype='data[2]',			label='_unknown1'},								-- 
-    {ctype='boolbit[128]',			label='Homepoints'},							-- 08
-    {ctype='boolbit[128]',			label='Survival Guides'},						-- 18
-    {ctype='boolbit[128]',			label='Adoulin Waypoints'},						-- 28
-    {ctype='boolbit[32]',			label='Telepoints'},							-- 38
-    {ctype='boolbit[32]',			label='WoTG Unlocks'},							-- 3C 0-9 bits are maws, 14-16 are lycopodium
-    {ctype='boolbit[32]',			label='Eschan Portals'},						-- 40 Zi'Tah > Ru'Aun > Reisenjima
-    {ctype='boolbit[32]',			label='_unknown2'},								-- 44
+    {ctype='boolbit[128]',		label='Homepoints'},							-- 08
+    {ctype='boolbit[128]',		label='Survival Guides'},						-- 18
+    {ctype='boolbit[128]',		label='Adoulin Waypoints'},						-- 28
+    {ctype='boolbit[32]',		label='Telepoints'},							-- 38
+    {ctype='boolbit[32]',		label='WoTG Unlocks'},							-- 3C 0-9 bits are maws, 14-16 are lycopodium
+    {ctype='boolbit[32]',		label='Eschan Portals'},						-- 40 Zi'Tah > Ru'Aun > Reisenjima
+    {ctype='boolbit[32]',		label='_unknown2'},								-- 44
 }
 
 func.incoming[0x063][0x09] = {
