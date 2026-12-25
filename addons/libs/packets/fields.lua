@@ -2418,7 +2418,7 @@ func.incoming[0x044].base = {
 }
 
 -- BLU
-func.incoming[0x044][0x10] = L{
+func.incoming[0x044][0x10] = {
     {ctype='unsigned char[20]',     label='Slot',     fn=add+{512}},            -- 08 Spell ids shifted down by 512 (0x200)
 }
 
