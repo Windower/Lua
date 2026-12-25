@@ -4,22 +4,22 @@ A library to facilitate packet usage
 
 _libs = _libs or {}
 
+require('tables')
 require('lists')
 require('maths')
 require('strings')
 require('functions')
 require('pack')
 
-local table = require('table')
 local resources = require('resources')
 
 local packets = {}
 
 _libs.packets = packets
 
-if not warning then
-    warning = print+{_addon.name and ('%s warning:'):format(_addon.name) or 'Warning:'}
-end
+local warn = print+{_addon.name and ('%s warning:'):format(_addon.name) or 'Warning:'}
+
+local pack_ids
 
 __meta = __meta or {}
 __meta.Packet = {
@@ -37,12 +37,26 @@ __meta.Packet = {
         return res
     end,
     __index = function(packet, key)
-        local alias = packet._aliases[key]
-        return alias and rawget(packet, alias)
+        for _, field in ipairs(packet._aliases) do
+            if field.alias == key then
+                if field.label then
+                    return packet[field.label]
+                elseif field.ctype then
+                    return packet._raw:unpack(pack_ids[field.ctype], field.index + 1)
+                end
+            end
+        end
+        return nil
     end,
     __newindex = function(packet, key, value)
-        local alias = packet._aliases[key]
-        rawset(packet, alias or key, value)
+        for _, field in ipairs(packet._aliases) do
+            if field.alias == key then
+                field.value = value
+                return
+            end
+        end
+
+        rawset(packet, key, value)
     end,
     __class = 'Packet',
 }
@@ -96,16 +110,16 @@ do
             return nil, 1, ctype:match(pointer_pattern):trim()
         end
 
-        local type, count_str = ctype:match(array_pattern)
-        type = (type or ctype):trim()
+        local field_type, count_str = ctype:match(array_pattern)
+        field_type = (field_type or ctype):trim()
 
-        local array = not non_array_types:contains(type)
+        local array = not non_array_types:contains(field_type)
         local count_num = count_str and count_str:number() or 1
         local type_count = count_str and array and count_num or 1
 
-        local bits = (array and type_count or count_num) * bit_sizes[type];
+        local bits = (array and type_count or count_num) * bit_sizes[field_type];
 
-        return bits, type_count, type
+        return bits, type_count, field_type
     end
 
     local bit_size
@@ -121,9 +135,11 @@ do
             return bit_size(fields.ref, count) * (fields.count == '*' and count or fields.count)
         end
 
-        return fields:reduce(function(acc, field)
-            return acc + bit_size(field, count)
-        end, 0)
+        local bits = 0
+        for _, field in ipairs(fields) do
+            bits = bits + bit_size(field, count)
+        end
+        return bits
     end
 
     local parse
@@ -140,15 +156,15 @@ do
 
             local parsed = L{}
             local parsed_index = index
-            for field in fields:it() do
+            for _, field in ipairs(fields) do
                 if field.ctype then
                     -- A regular type field
                     field = table.copy(field)
-                    local bits, type_count, type = parse_type(field)
+                    local bits, type_count, field_type = parse_type(field)
 
-                    if not non_array_types:contains(type) and (not bits or type_count > 1) then
+                    if not non_array_types:contains(field_type) and (not bits or type_count > 1) then
                         -- An array field with more than one entry, reparse recursively
-                        field.ctype = type
+                        field.ctype = field_type
                         local ext, new_index = parse(L{field}, data, parsed_index, not bits and '*' or type_count, nil, depth + 1)
                         parsed = parsed + ext
                         parsed_index = new_index
@@ -166,20 +182,20 @@ do
                             end
                         end
 
-                        if parsed_index % 8 ~= 0 and type ~= 'bit' and type ~= 'boolbit' then
+                        if parsed_index % 8 ~= 0 and field_type ~= 'bit' and field_type ~= 'boolbit' then
                             -- Adjust to byte boundary, if non-bit type
                             parsed_index = 8 * (parsed_index / 8):ceil()
                         end
 
                         if not bits then
                             -- Determine length for pointer types (*)
-                            type_count = ((length - parsed_index) / bit_sizes[type]):floor()
-                            bits = bit_sizes[type] * type_count
+                            type_count = ((length - parsed_index) / bit_sizes[field_type]):floor()
+                            bits = bit_sizes[field_type] * type_count
 
                             count = max
                         end
 
-                        field.type = type
+                        field.type = field_type
                         field.index = parsed_index
                         field.length = bits
                         field.count = type_count
@@ -243,18 +259,18 @@ do
             data = string.char(0):rep(4 + 4 * math.ceil((bits or 0) / 32))
         end
 
-        return parse(fields, data)
+        return parse(fields, data), fields.aliases
     end
 end
 
 -- Type identifiers as declared in lpack.c
 -- Windower uses an adjusted set of identifiers
 -- This is marked where applicable
-local pack_ids = {}
+pack_ids = {}
 pack_ids['bit']             = 'b'   -- Windower exclusive
 pack_ids['boolbit']         = 'q'   -- Windower exclusive
 pack_ids['bool']            = 'B'   -- Windower exclusive
-pack_ids['unsigned char']   = 'C'   -- Originally 'b', replaced by 'bit' for Windower
+pack_ids['unsigned char']   = 'C'   -- Originally 'b', used for 'bit' by Windower
 pack_ids['unsigned short']  = 'H'
 pack_ids['unsigned int']    = 'I'
 pack_ids['unsigned long']   = 'L'
@@ -338,7 +354,7 @@ end
 function packets.parse(dir, data)
     local rem = #data % 4
     if rem ~= 0 then
-        data = data .. (0):char():rep(4 - rem)
+        data = data .. string.char(0):rep(4 - rem)
     end
 
     local id, size, sequence = data:unpack('b9b7H')
@@ -354,18 +370,12 @@ function packets.parse(dir, data)
         _raw = data,
     }, __meta.Packet)
 
-    local fields = packets.fields(res)
+    local fields, aliases = packets.fields(res)
     if not fields or #fields == 0 then
         return res
     end
 
     local pack_str = fields:map(make_pack_string):concat()
-
-    for field in fields:it() do
-        if field.alias then
-            res._aliases[field.alias] = field.label
-        end
-    end
 
     for key, val in ipairs({res._raw:sub(5):unpack(pack_str)}) do
         local field = fields[key]
@@ -373,6 +383,8 @@ function packets.parse(dir, data)
             res[field.label] = field.enc and field.enc.decode(val) or val
         end
     end
+
+    res._aliases = aliases or {}
 
     return res
 end
@@ -390,22 +402,15 @@ function packets.new(dir, id, values, ...)
         _description = packets.data[dir][id].description,
     }, __meta.Packet)
 
-    local fields = packets.fields(packet)
+    local fields, aliases = packets.fields(packet)
     if not fields then
-        warning(('Packet 0x%.3X not recognized.'):format(id))
+        warn(('Packet 0x%.3X not recognized.'):format(id))
         return packet
     end
 
     for field in fields:it() do
         local value = values[field.label]
         packet[field.label] = value
-
-        if field.alias then
-            packet._aliases[field.alias] = field.label
-            if value == nil then
-                packet[field.label] = values[field.alias]
-            end
-        end
 
         -- Data not set
         if not packet[field.label] then
@@ -422,12 +427,14 @@ function packets.new(dir, id, values, ...)
                 packet[field.label] = ''
 
             else
-                warning('Bad packet! Unknown packet C type:', field.ctype)
+                warn('Bad packet! Unknown packet C type:', field.ctype)
                 packet._error = true
 
             end
         end
     end
+
+    packet._aliases = aliases or {}
 
     return packet
 end
@@ -449,7 +456,7 @@ function packets.build(packet)
     local data = pack_string:pack(fields:map(lookup+{packet}):unpack())
     local rem = #data % 4
     if rem ~= 0 then
-        data = data .. (0):char():rep(4 - rem)
+        data = data .. string.char(0):rep(4 - rem)
     end
 
     return ('b9b7H'):pack(packet._id, 1 + #data / 4, packet._sequence) .. data

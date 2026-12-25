@@ -4,6 +4,8 @@
 
 * Displays current equipment grid on screen. Also can show current Ammo count and current Encumbrance.
 
+* Note: If for any reason some of your icons are missing/blank/corrupted, then simply delete the icons folder at `addons\equipviewer\data\icons\` and reload the addon `lua reload equipviewer`
+
 ## Settings
 
 * Most settings can be modified via commands, but you can edit the settings.xml directly for a few uncommon settings.
