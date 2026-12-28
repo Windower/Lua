@@ -39,7 +39,9 @@ str = str .. '\nWater:    \\cs(${color_water|255,255,255})${water|0}\\cr - ${tim
 str = str .. '\nLight:    \\cs(${color_light|255,255,255})${light|0}\\cr - ${time_light|0}s - ${risk_light|0}%'
 str = str .. '\nDark:     \\cs(${color_dark|255,255,255})${dark|0}\\cr - ${time_dark|0}s - ${risk_dark|0}%'
 
-local hud = texts.new(str, settings)
+local hud = texts.new('', settings)
+hud:size(settings.text.size)
+hud:text(str)
 
 function update_hud(element)
     hud[element] = burden[element]
