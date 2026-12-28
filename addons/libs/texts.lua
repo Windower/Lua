@@ -205,9 +205,10 @@ function texts.new(str, settings, root_settings)
 
     if _libs.config and m.root_settings and settings then
         _libs.config.register(m.root_settings, apply_settings, t, m.settings)
-    else
-        apply_settings(_, t, settings)
     end
+
+    -- register doesn't apply the settings until load/login, so apply them before the text is set.
+    apply_settings(_, t, m.settings)
 
     if str then
         texts.append(t, str)
