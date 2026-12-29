@@ -487,6 +487,12 @@
     <support>http://www.ffxiah.com/player/Valefor/Omnys</support>
   </addon>
   <addon>
+    <name>questcompass</name>
+    <author>quest-compass</author>
+    <description>Sends your position and quest progress to the Quest Compass app, a quest guide with a map in its own window. The app is a separate download.</description>
+    <bugtracker>https://github.com/DutchProcrastinator/quest-compass/issues</bugtracker>
+  </addon>
+  <addon>
     <name>RAWR</name>
     <author>Genoxd</author>
     <description>Plays a sound effect when your unity leader says something about dragons spawning.</description>
