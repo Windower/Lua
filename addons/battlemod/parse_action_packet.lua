@@ -280,8 +280,12 @@ function parse_action_packet(act)
                 
                 local count = ''
                 if m.message == 377 and act.actor_id == Self.id then
-                    parse_quantity = true
+                    if delayed_message then -- This shouldn't happen
+                        coroutine.resume(delayed_message)
+                        delayed_message = nil
+                    end
                     item_quantity.id = act.action.item2_id
+                    item_quantity.items = windower.ffxi.get_items(0) -- pouches are only usable from inventory
                     count = '${count}'
                 end
                 
@@ -325,7 +329,9 @@ function parse_action_packet(act)
                     :gsub('${status}',m.status or 'ERROR 120')
                     :gsub('${gil}',m.param..' gil'), m.message))
                     if m.message == 377 and act.actor_id == Self.id then
-                        send_delayed_message:schedule(0.5,color,message)
+                        delayed_message = coroutine.create(function()
+                            send_delayed_message(color, message)
+                        end)
                     else
                         windower.add_to_chat(color,message)
                     end

@@ -13,7 +13,7 @@ require 'generic_helpers'
 require 'parse_action_packet'
 require 'statics'
 
-_addon.version = '3.34'
+_addon.version = '3.35'
 _addon.name = 'BattleMod'
 _addon.author = 'Byrth, SnickySnacks, Kenshi'
 _addon.commands = {'bm','battlemod'}
@@ -276,18 +276,32 @@ end
 ActionPacket.open_listener(parse_action_packet)
 
 windower.register_event('incoming chunk',function (id,original,modified,is_injected,is_blocked)
-    if debugging then windower.debug('incoming chunk '..id) end
-    
-------- ITEM QUANTITY -------
-    if id == 0x020 and parse_quantity then
-        --local packet = packets.parse('incoming', original)
-        local item = original:unpack('H',0x0D)
-        local count = original:unpack('I',0x05)
-        if item == 0 then return end
-        if item_quantity.id == item then
-            item_quantity.count = count..' '
-        end
+    if debugging then windower.debug(string.format('incoming chunk: 0x%03X', id)) end
 
+------- ITEM QUANTITY -------
+    if id == 0x01D then -- Inventory Finished
+        if delayed_message then
+            if item_quantity.partial_count then
+                item_quantity.count = item_quantity.partial_count..' '
+            end
+            coroutine.resume(delayed_message)
+            delayed_message = nil
+        end
+    elseif id == 0x01E then -- Modify Inventory
+        if delayed_message then
+            local packet = packets.parse('incoming', original)
+            local item = item_quantity.items[packet['Index']]
+            if item and item.id == item_quantity.id then
+                item_quantity.partial_count = (item_quantity.partial_count or 0) + (packet['Count'] - item.count)
+            end
+        end
+    elseif id == 0x020 then -- Item Update
+        if delayed_message then
+            local packet = packets.parse('incoming', original)
+            if item_quantity.id == packet['Item'] then
+                item_quantity.partial_count = (item_quantity.partial_count or 0) + packet['Count']
+            end
+        end
 ------- NOUNS AND PLURAL ENTITIES -------    
     elseif id == 0x00E then
         local mob_id = original:unpack('I',0x05)

@@ -384,6 +384,8 @@ function send_delayed_message(color,msg)
         :gsub('${count}', item_quantity.count)
     windower.add_to_chat(color,message)
     item_quantity.id = 0
+    item_quantity.partial_count = nil
     item_quantity.count = ''
+    item_quantity.items = nil
     parse_quantity = false
 end
