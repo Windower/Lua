@@ -1,6 +1,6 @@
 # NowPlaying
 
-Shows the title of the current music track as text on screen. Inspired by the Jukebox plug-in for Final Fantasy XIV.
+Shows the title of the current music track as text on screen. Inspired by the now-playing display of the Orchestrion plug-in for Final Fantasy XIV.
 
 This add-on was made using AI (Claude).
 

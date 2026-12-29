@@ -25,7 +25,7 @@ ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
 (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF THIS
 SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 ]]
--- Made using AI (Claude). Inspired by the Jukebox plug-in for Final Fantasy XIV.
+-- Made using AI (Claude). Inspired by the now-playing display of the Orchestrion plug-in for Final Fantasy XIV.
 
 _addon.name = 'NowPlaying'
 _addon.author = 'DutchProcrastinator'
