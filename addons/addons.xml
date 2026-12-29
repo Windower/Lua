@@ -405,6 +405,13 @@
     <bugtracker>https://github.com/trv6/Lua/issues</bugtracker>
   </addon>
   <addon>
+    <name>NowPlaying</name>
+    <author>DutchProcrastinator</author>
+    <description>Shows the title of the current music track on screen. Inspired by the now-playing display of the Orchestrion plug-in for FFXIV. Made using AI.</description>
+    <bugtracker>https://github.com/DutchProcrastinator/ffxi-now-playing/issues</bugtracker>
+    <support>https://github.com/DutchProcrastinator/ffxi-now-playing</support>
+  </addon>
+  <addon>
   <name>NyzulHelper</name>
     <author>Glarin of Asura</author>
     <description>Tracks and displays the Current Floor, Time Remaining, Objective, Floors Completed, Reward Rate, and Potenial Tokens.</description>
