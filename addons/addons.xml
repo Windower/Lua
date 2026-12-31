@@ -885,4 +885,11 @@
     <bugtracker>https://github.com/Windower/Lua/issues</bugtracker>
     <support>https://discord.gg/aUrHCvk</support>
   </addon>
+  <addon>
+    <name>QuestCompanion</name>
+    <author>DutchProcrastinator</author>
+    <description>Quest and mission guide in the game: the current step, its place on the map and the way there.</description>
+    <bugtracker>https://github.com/DutchProcrastinator/quest-companion/issues</bugtracker>
+    <support>https://github.com/DutchProcrastinator/quest-companion/issues</support>
+  </addon>
 </addons>

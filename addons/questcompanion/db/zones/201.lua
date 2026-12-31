@@ -1,0 +1,3 @@
+-- Monsters and people, from quest-compass (GPL-3.0-or-later; positions from LandSandBoat).
+-- Made by tools/build_data.py; don't edit.
+return {["m"]={["Air Elemental"]={["low"]=75,["high"]=75,["at"]="-381,513,-79;-377,509,-79;-377,517,-79;-373,513,-79;19,33,-19;23,29,-19;23,37,-19;27,33,-19;498,-367,41;502,-371,41;502,-363,41;504,-367,41"},["Garuda Prime"]={["low"]=20,["high"]=85,["at"]="-377,513,-79;23,33,-19;502,-367,41;503,-367,41"},["Ogmios"]={["low"]=65,["high"]=65,["nm"]=true,["at"]="-377,513,-79;23,33,-19;503,-367,41"}},["p"]={["Goblin Footprint"]="-388,-412,-1",["Ildy-Goldy"]="44,-43,7",["Ramblix"]="-388,-412,-1",["Talking Doll"]="25,31,-18",["Uran-Mafran"]="13,19,-22",["Wind Protocrystal"]="-379,443,-66;-359,-380,0;21,-37,-6;501,-437,54"}}

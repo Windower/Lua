@@ -1,0 +1,3 @@
+-- Monsters and people, from quest-compass (GPL-3.0-or-later; positions from LandSandBoat).
+-- Made by tools/build_data.py; don't edit.
+return {["m"]={["Arciela"]={["low"]=0,["high"]=0,["nm"]=true,["at"]=""},["Cloud of Darkness"]={["low"]=130,["high"]=130,["at"]="500,500,-531"},["Iroha"]={["low"]=0,["high"]=0,["at"]=""},["Lilisette"]={["low"]=0,["high"]=0,["at"]=""},["Lion"]={["low"]=0,["high"]=0,["at"]=""},["Prishe"]={["low"]=0,["high"]=0,["at"]=""}},["p"]={["Cloud of Darkness"]="512,482,-531",["Etched Rock"]="16,-93,-9",["Goblin Footprint"]="-9,-35,4",["Mystic Retriever"]="9,-35,4",["Ramblix"]="-9,-35,4",["Reisen Crystal"]="0,21,4",["Volto Oscuro"]="508,480,-531;509,481,-531;509,483,-531;510,483,-531"}}

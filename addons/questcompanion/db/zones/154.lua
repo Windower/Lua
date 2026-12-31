@@ -1,0 +1,3 @@
+-- Monsters and people, from quest-compass (GPL-3.0-or-later; positions from LandSandBoat).
+-- Made by tools/build_data.py; don't edit.
+return {["m"]={["Bark Tarantula"]={["low"]=77,["high"]=80,["at"]="-59,0,-2;-22,15,-1;30,19,3;71,129,-1;88,85,5"},["Darter"]={["low"]=76,["high"]=79,["at"]="-22,15,-1;-22,39,-1;-20,58,-4;81,39,6"},["Demonic Pugil"]={["low"]=70,["high"]=75,["at"]=""},["Demonic Rose"]={["low"]=77,["high"]=79,["at"]="-20,58,-4"},["Fafnir"]={["low"]=90,["high"]=90,["nm"]=true,["at"]="82,42,7"},["Nidhogg"]={["low"]=90,["high"]=90,["nm"]=true,["at"]="82,42,7"}},["p"]={["Goblin Footprint"]="-61,-29,-1",["Ramblix"]="-61,-29,-1",["Survival Guide"]="-61,-33,-1"}}
