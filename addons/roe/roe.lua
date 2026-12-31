@@ -264,7 +264,7 @@ local function inc_chunk_handler(id,data)
             end
         end
     elseif id == 0x112 then
-        local complete = T{data:unpack('b1':rep(1024),4)}:key_map(
+        local complete = T{data:unpack('b1':rep(1024),5)}:key_map(
             function(k) 
                 return (k + 1024*data:unpack('H', 133) - 1) 
             end):map(
