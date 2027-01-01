@@ -3876,9 +3876,11 @@ fields.incoming[0x10B] = {
 -- Sparks update packet
 fields.incoming[0x110] = {
     {ctype='unsigned int',      label='Sparks Total'},                          -- 04
-    {ctype='unsigned char',     label='Unity (Shared) designator'},             -- 08   Unity (Shared) designator (0=A, 1=B, 2=C, etc.)
-    {ctype='unsigned char',     label='Unity (Person) designator '},            -- 09   The game does not distinguish these
-    {ctype='char[6]',           label='_unknown2'},                             -- 0A   Currently all 0xFF'd, never seen it change.
+    {ctype='unsigned short',    label='Deeds'},                                 -- 08
+    {ctype='unsigned short',    label='Plaudits'},                              -- 0A
+    {ctype='unsigned char',     label='Unity (Shared) designator'},             -- 0C   Unity (Shared) designator (0=A, 1=B, 2=C, etc.)
+    {ctype='unsigned char',     label='Unity (Person) designator'},             -- 0D   Unity leader RoE rotation (0 to 3)
+    {ctype='char[6]',           label='_unknown2'},                             -- 0E   Currently all 0xFF'd, never seen it change.
 }
 
 types.roe_quest = {
