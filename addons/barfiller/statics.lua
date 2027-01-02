@@ -239,8 +239,11 @@ function exp_msg(val,msg)
     if msg == 8 or msg == 105 or msg == 253 then
         xp.registry[t] = (xp.registry[t] or 0) + val
         xp.current = math.min(xp.current + val,55999)
-        if xp.current > xp.tnl then
-            xp.current = xp.current - xp.tnl
+        if xp.total > 0 then
+            if xp.current >= xp.total then
+                xp.current = xp.current - xp.total
+            end
+            xp.tnl = xp.total - xp.current
         end
         chunk_update = true
     end
