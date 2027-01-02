@@ -128,6 +128,7 @@ windower.register_event('prerender',function()
             elseif old_width >= new_width then
                 foreground_image:size(new_width, settings.Images.Foreground.Size.Height)
                 chunk_update = false
+                update_strings()
                 if debug then print(chunk_update) end
             end
         end
